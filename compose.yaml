@@ -153,14 +153,14 @@ services:
     build:
       context: ./web
       dockerfile: bff/Dockerfile
-      # ビルド中に Maven リポジトリ（ローカルは Reposilite の公開ポート）へ到達するため host ネットワークを使う。
-      # Compose はビルドを bake に任せる（v5.0.0 で従来のビルド経路が無くなった）。bake は host ネットワークを
-      # 特権として扱うので、entitlements で許可する。許可しないと「pass "--allow=network.host"」で止まる
-      network: host
-      entitlements:
-        - network.host
+      # ビルド中に Maven リポジトリ（ローカルは Reposilite の公開ポート）へ到達する。
+      # host ネットワークは使わない。Compose は v5.0.0 からビルドを bake に任せ、bake は host ネットワークを
+      # 特権として扱うが、Compose からはその許可（--allow=network.host）を渡せないため。
+      # 代わりに、host.docker.internal をホストに向け、ホストに公開した Reposilite のポートへつなぐ
+      extra_hosts:
+        - "host.docker.internal:host-gateway"
       args:
-        MAVEN_REPO_URL: ${MAVEN_REPO_URL:-http://localhost:8081/releases}
+        MAVEN_REPO_URL: ${MAVEN_REPO_URL:-http://host.docker.internal:8081/releases}
       secrets:
         - maven_repo_user
         - maven_repo_password
