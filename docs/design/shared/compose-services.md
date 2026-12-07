@@ -21,7 +21,9 @@
 | `reposilite` | 公式のイメージ。データはボリューム `reposilite-data` に置く | 8081（`REPOSILITE_HOST_PORT`） |
 | `swagger-ui` | 公式のイメージ。各領域の契約を読み取り専用で渡す | 無い |
 
-`bff` のビルドは、生成クライアントを Maven リポジトリから取得する。そのため、Reposilite に届くようにホストのネットワークでビルドし、資格情報は build secret（ビルドの間だけ渡し、イメージに残さない値）で渡す（[生成クライアントの publish と取得](client-distribution.md)）。
+`bff` のビルドは、生成クライアントを Maven リポジトリから取得する（[生成クライアントの publish と取得](client-distribution.md)）。接続先は `http://host.docker.internal:8081/releases` で、`extra_hosts` で `host.docker.internal` をホストに向け、ホストに公開した Reposilite のポートにつなぐ。資格情報は build secret（ビルドの間だけ渡し、イメージに残さない値）で渡す。
+
+ホストのネットワークでは、ビルドしない。Compose は v5.0.0 からビルドを bake（Docker のビルドの仕組み）に任せ、bake はホストのネットワークを特権として扱うが、Compose からはその許可を渡せないためである。
 
 ## 起動の順序
 
