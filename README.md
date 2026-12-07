@@ -31,6 +31,7 @@
 |---|---|
 | 構成、各サービスの役割、リクエストの流れ、用語 | [docs/architecture/](docs/architecture/README.md) |
 | 作るものごとの設計 | [docs/design/](docs/design/README.md) |
+| API の IF（エンドポイント、リクエスト、レスポンス。OpenAPI の仕様から生成） | [API](docs/reference/api/README.md)、[認可 API](docs/reference/authz/README.md)、[認証 API](docs/reference/auth/README.md)、[BFF](docs/reference/bff/README.md) |
 | 方針と、その理由 | [docs/adr/](docs/adr/README.md) |
 | AWS と CI/CD の計画、費用の見込み | [docs/roadmap/](docs/roadmap/README.md) |
 | 文書の種類、置き場所、書き方の決まり | [docs/](docs/README.md) |
