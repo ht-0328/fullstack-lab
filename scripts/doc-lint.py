@@ -20,7 +20,7 @@ import sys
 import unicodedata
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
-HEADER_ITEMS = ["発信日", "作成者", "機密区分", "保守責任者", "最終確認日", "想定読者（宛先）", "この文書を読んだあと読者ができること"]
+HEADER_ITEMS = ["発信日", "最終確認日", "想定読者（宛先）", "この文書を読んだあと読者ができること"]
 
 
 def slug(heading: str) -> str:
