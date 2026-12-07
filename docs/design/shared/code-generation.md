@@ -14,6 +14,7 @@
 | 同じ 3 つの契約 | 利用側（BFF）が使うクライアント | OpenAPI Generator の `kotlin`（library は `jvm-spring-restclient`、Jackson 3） | 各リポジトリの `client/src/generated` |
 | `web/openapi/bff.yaml` | BFF のコントローラーのインターフェースと DTO | OpenAPI Generator の `kotlin-spring`（`interfaceOnly`） | `web/bff/src/generated` |
 | `web/openapi/bff.yaml` | 画面が使う型 | `openapi-typescript` | `web/frontend/app/types/bff.d.ts` |
+| 4 つの契約すべて | IF（インターフェース。リクエストとレスポンスの形式）の文書 | OpenAPI Generator の `markdown`。テンプレートは `scripts/openapi-docs-templates/` にあり、見出しと列名を日本語にして、ステータスコードと入力の制約も出す | 集約リポジトリの `docs/reference/` の、API ごとのフォルダ（`api`、`authz`、`auth`、`bff`） |
 
 提供側は、生成したインターフェースをコントローラーで実装する。実装が契約とずれると、コンパイルできずにビルドが失敗する。画面は型だけを生成し、BFF を呼ぶ処理は `openapi-fetch`（型付きの薄いクライアント）と手書きのコードで行う（[仮定 11](../../architecture/README.md#仮定)）。その理由は [ADR-0001](../../adr/ADR-0001-nuxt-generates-types-only.md) にある。
 
@@ -24,9 +25,12 @@
 - スクリプトは、JDK と Node.js の公式のイメージの中で生成するので、ホストに JDK と Node.js は要らない
 - スクリプトは、`api`、`authz`、`auth`、`web/bff` で `./gradlew generate` を、`web/frontend` で `npm run generate:bff` を実行する
 - スクリプトは、`api`、`authz`、`auth` のうち、取得していないサブモジュールを飛ばす。`web` は取得済みであることが前提で、未取得ならスクリプトは失敗する
+- スクリプトは、コードのあとに、4 つの契約から IF の文書を `docs/reference/` に生成する。使うのは OpenAPI Generator の公式のイメージで、バージョンはコードの生成と同じ 7.26.0 である
 - スクリプトは、最後に、リポジトリごとの生成物の差分を一覧で出す
 
 領域のリポジトリだけで作業するときは、そのリポジトリで `./gradlew generate`（画面は `web/frontend` で `npm run generate:bff`）を実行する。
+
+IF の文書は集約リポジトリにあるので、契約の変更と同じコミットには入らない。開発者は、領域のリポジトリの PR をマージしたあと、集約リポジトリで `./scripts/generate.sh` を実行し、サブモジュールの参照を進める PR に、生成し直した `docs/reference/` を含める。IF の文書の説明は、契約の `description` と `summary` から出るので、説明を直すときは契約を直す。
 
 ## 生成コードの使い道
 

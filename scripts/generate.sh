@@ -33,9 +33,29 @@ docker run --rm -u "$(id -u):$(id -g)" \
   -v "$NPM_CACHE:/cache" -v "$PWD/web:/w" -w /w/frontend \
   node:24-alpine sh -c "npm ci --no-audit --no-fund --silent && npm run generate:bff --silent"
 
+# 仕様から、IF の文書（docs/reference/）を生成する。テンプレートは scripts/openapi-docs-templates にある。
+# 道具はコードの生成と同じ openapi-generator で、バージョンも各リポジトリの Gradle のプラグインに合わせる。
+# 引数: 文書のフォルダ名、仕様のパス
+docs_generate() {
+  local out="docs/reference/$1"
+  [[ -f "$2" ]] || return 0  # 未取得のサブモジュールは飛ばす
+  echo "[$1] IF の文書（$out）"
+  rm -rf "$out" && mkdir -p "$out"
+  docker run --rm -u "$(id -u):$(id -g)" \
+    -v "$PWD/$2:/spec.yaml:ro" -v "$PWD/scripts/openapi-docs-templates:/templates:ro" -v "$PWD/$out:/out" \
+    openapitools/openapi-generator-cli:v7.26.0 generate -g markdown -t /templates -i /spec.yaml -o /out \
+    --additional-properties "specPath=$2" > /dev/null
+  rm -rf "$out/.openapi-generator" "$out/.openapi-generator-ignore"
+}
+docs_generate api api/openapi/api.yaml
+docs_generate authz authz/openapi/authz.yaml
+docs_generate auth auth/openapi/auth.yaml
+docs_generate bff web/openapi/bff.yaml
+
 echo
 echo "生成物の差分（あれば仕様の変更と同じコミットに含める）:"
 for repo in api authz auth web; do
   [[ -e "$repo/.git" ]] || continue
   git -C "$repo" status --short | grep -E 'generated|bff\.d\.ts' | sed "s|^|[$repo] |" || true
 done
+git status --short docs/reference | sed "s|^|[fullstack-lab] |" || true
