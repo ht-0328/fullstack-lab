@@ -148,7 +148,7 @@
 | [docs/design/authz/](../design/authz/README.md) | 2 | 0 | 2026-12-08 |
 | [docs/design/auth/](../design/auth/README.md) | 3 | 2 | 2026-12-08 |
 | [docs/design/infra/](../design/infra/README.md) | 2 | 1 | 2026-12-08 |
-| [docs/design/shared/](../design/shared/README.md) | 3 | 0 | 2026-11-12 |
+| [docs/design/shared/](../design/shared/README.md) | 3 | 0 | 2026-12-09 |
 | [docs/README.md](../README.md) | 5 | 0 | 2026-11-12 |
 | [docs/design/README.md](../design/README.md) | 5 | 0 | 2026-11-12 |
 | [docs/review/README.md](README.md) | 5 | 0 | 2026-11-12 |
