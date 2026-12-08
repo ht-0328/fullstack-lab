@@ -1,14 +1,14 @@
 # Keycloak の realm `staff` の定義
 
-この文書は、社員のログインに使う Keycloak（IdP のソフトウェア。IdP はログインを受け付けてトークンを発行するサービス。[用語](../../architecture/README.md#用語)）の realm `staff` の定義を記す。realm は、Keycloak の中で、Keycloak のユーザーとクライアントをまとめる区画である。realm `staff` は、ローカルで動かせない Okta（社員のログインに使う IdP の製品）の代わりで、社員のロールを IdP のグループの名前で受け取るという仮定（[仮定 5](../../architecture/README.md#仮定)）に合わせて、グループの名前をクレーム（JWT に含まれる項目）で出す。定義は、集約リポジトリの `keycloak/import/staff-realm.json` にある。
+この文書は、社員のログインに使う Keycloak の realm `staff` の定義を説明する。定義は、集約リポジトリの `keycloak/import/staff-realm.json` にある（[仮定 14](../../architecture/README.md#仮定)）。
 
-このフォルダの全体と、文書で使う語の意味は [領域をまたぐ仕組みの全体像](README.md) にある。
+- 役割: ローカルで動かせない Okta の代わりである
+- グループとクレーム: 社員のロールを IdP のグループの名前で受け取るという仮定（[仮定 5](../../architecture/README.md#仮定)）に合わせて、グループの名前をクレームで出す
+- 領域をまたぐ仕組み全体の設計: [領域をまたぐ仕組みの全体像](README.md)
 
 ## realm 全体の設定
 
-次の表は、realm 全体の設定を示す。
-
-| 設定 | 値 | 意味 |
+| 設定 | 値 | 説明 |
 |---|---|---|
 | `registrationAllowed` | `false` | Keycloak のログイン画面からは登録させない |
 | `accessTokenLifespan` | `300` | アクセストークンの期限は 300 秒 |
@@ -17,25 +17,23 @@
 
 ## クライアント
 
-realm に定義したクライアントは `fullstack-lab-staff` の 1 つで、クライアントシークレットを持つ。次の表は、クライアントの設定を示す。
+realm に定義したクライアントは `fullstack-lab-staff` の 1 つで、クライアントシークレットを持つ。
 
 | 項目 | 内容 |
 |---|---|
-| 使う相手 | 社員用の前段 `oauth2-proxy-staff`（[前段（oauth2-proxy）](oauth2-proxy.md)） |
-| 有効にしたフロー | 認可コードフロー（PKCE は S256）だけ。Direct Access Grants（ユーザー名とパスワードを直接送ってトークンを得るフロー）は無効 |
-| ログイン後の戻り先 | `${STAFF_APP_URL}/oauth2/callback` |
-| ログアウト後の戻り先 | `${STAFF_APP_URL}/*` |
+| 利用元 | 社員用の前段 `oauth2-proxy-staff`（[前段（oauth2-proxy）](oauth2-proxy.md)） |
+| 有効なフロー | 認可コードフロー（PKCE は S256）だけ。Direct Access Grants（ユーザー名とパスワードを直接送ってトークンを取得するフロー）は無効 |
+| ログイン後のリダイレクト先 | `${STAFF_APP_URL}/oauth2/callback` |
+| ログアウト後のリダイレクト先 | `${STAFF_APP_URL}/*` |
 
-次の表は、クライアントがアクセストークンに入れるクレームを示す。
+### アクセストークンのクレーム
 
-| クレーム | 中身 | 使う相手 |
+| クレーム | 内容 | 用途 |
 |---|---|---|
 | `aud` | `fullstack-lab-staff` | BFF が宛先として確かめる（[JWT の検証](../web/jwt-verification.md)） |
 | `groups` | Keycloak のユーザーが入っているグループの名前の配列。パスの `/` は付けない | BFF がロールとして読む（[CurrentUser](../web/current-user.md)）。Okta がグループをこの名前のクレームで出すという仮定に合わせている |
 
 ## テスト用の Keycloak のユーザー
-
-次の表は、realm に居るテスト用の Keycloak のユーザーを示す。
 
 | ユーザー名 | グループ |
 |---|---|
@@ -44,14 +42,14 @@ realm に定義したクライアントは `fullstack-lab-staff` の 1 つで、
 
 ## 環境変数
 
-定義のファイルは、環境ごとに変わる値と秘密の値を持たず、`${名前}` の形で書く。次の表は、Keycloak が取り込むときに置き換える環境変数を示す。
+定義のファイルの `${名前}` は、Keycloak がインポートのときに、次の環境変数の値に置き換える。仕組みは、[Keycloak のコンテナ](keycloak-container.md) の「定義のファイルの環境変数」にある。
 
-| 環境変数 | 置き換える先 |
+| 環境変数 | 用途 |
 |---|---|
-| `STAFF_APP_URL` | `fullstack-lab-staff` の、ログイン後とログアウト後の戻り先の URL |
+| `STAFF_APP_URL` | `fullstack-lab-staff` の、ログイン後とログアウト後のリダイレクト先の URL |
 | `STAFF_CLIENT_SECRET` | `fullstack-lab-staff` のクライアントシークレット |
 | `LOCAL_TEST_USER_PASSWORD` | テスト用の Keycloak のユーザーのパスワード |
 
-## 確認の方法
+## 確認方法
 
-`groups` クレームからロールが得られることは、[スモークテスト](smoke-test.md) の「ログイン」のまとまりで確かめる。
+`groups` クレームからロールを取得できることは、[スモークテスト](smoke-test.md) の「ログイン」のまとまりで確かめる。
