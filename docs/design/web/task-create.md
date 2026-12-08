@@ -26,4 +26,4 @@ BFF が認可 API に問い合わせる操作は `task:create` である（[認�
 
 次の文書は、BFF が呼ぶ API の側の処理を書いたものである。
 
-- API の登録: [API のタスクの登録](../api/task-create.md)
+- API の登録: [API のタスクの登録](../api/endpoints.md)
