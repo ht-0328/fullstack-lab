@@ -14,7 +14,7 @@
 | 追加の対象 | 変更箇所 |
 |---|---|
 | 社員に許可する操作 | `authz.staff-role-permissions` の該当するロールの一覧に、操作の名前を追加する |
-| 一般利用者に許可する操作 | `authz.customer-actions` に、操作の名前を追加する。追加した操作は、自分が所有者の対象に限って許可される |
+| 一般利用者に許可する操作 | `authz.customer-actions` に、操作の名前を追加する。追加した操作は、自分が所有者の対象に限って許可される（[仮定 6](../../architecture/README.md#仮定)） |
 | ロール | `authz.staff-role-permissions` に、ロールの名前と操作の一覧を追加する。社員にそのロールを付けるのは、IdP の側で行う（[仮定 5](../../architecture/README.md#仮定)） |
 | 所有者を見ずに一般利用者へ許可する操作（該当するのは `task:create` だけ） | 設定だけでは足りない。`authz/src/main/kotlin/com/example/fullstacklab/authz/Policy.kt` の判定を変更する |
 
