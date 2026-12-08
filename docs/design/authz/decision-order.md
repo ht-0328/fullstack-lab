@@ -1,18 +1,20 @@
 # 判定の順序
 
-この文書は、`authz` リポジトリが作る認可 API が、許可か拒否かを決める順序を記す。認可 API は、主体（操作をしようとしている利用者）、操作、対象を受け取り、その操作をしてよいかを返す API で、BFF（画面専用のサーバー側 API。[用語](../../architecture/README.md#用語)）からだけ呼ばれる。リクエストの項目（`subject`、`action`、`resource`）は、契約（領域同士の API の取り決め。[用語](../../architecture/README.md#用語)）の [authz.yaml](../../../authz/openapi/authz.yaml) にある（[仮定 4](../../architecture/README.md#仮定)）。
-
-このフォルダの全体と、使う語の意味は [認可 API の全体像](README.md) にある。
+この文書は、認可 API が、許可か拒否かを決める順序を説明する。認可 API 全体の設計は、[認可 API の全体像](README.md) にある。
 
 ## 利用者の種別ごとの判定の方法
 
-認可 API は、利用者の種別で判定の方法を分ける。社員はロール（社員に付ける権限の名前。IdP のグループ名と同じ）で判定し、一般利用者は対象の所有者かどうかで判定する（[仮定 5、6](../../architecture/README.md#仮定)）。IdP は、ログインを受け付けてトークンを発行するサービスである（[用語](../../architecture/README.md#用語)）。
+- 判定には、リクエストの `subject`、`action`、`resource` を使う（[仮定 4](../../architecture/README.md#仮定)）。項目の定義は、IF の文書の [DecisionRequest](../../reference/authz/Models/DecisionRequest.md) にある
+- 利用者の種別（`subject.userType`）で、判定の方法を分ける（[仮定 5、6](../../architecture/README.md#仮定)）
+  - 社員: ロールで判定する
+  - 一般利用者: 対象の所有者かどうかで判定する
 
 ## 順序
 
-認可 API は、次の順序で判定し、最初に当たった決まりで結果を決める。どれにも当たらなければ拒否する。設定 `staff-role-permissions` と `customer-actions` の中身は [設定](settings.md) にある。
+- 図の条件を上から順に確かめ、結果が決まったところで判定を終える。許可の条件に当たらない操作は、拒否する
+- 設定 `authz.staff-role-permissions` と `authz.customer-actions` の内容は、[認可 API の設定](settings.md) にある。この文書では、`authz.` を省いて書く
 
-次の図は、判定の順序を示す。ひし形は認可 API が確かめることで、図に無い条件は、図の次の箇条書きにある。
+次の図は、判定の順序を示す。ひし形は、認可 API が確かめる条件である。
 
 ```mermaid
 flowchart TD
@@ -28,26 +30,23 @@ flowchart TD
   owner -->|"違う、または空"| deny
 ```
 
-- 社員が複数のロールを持つとき、認可 API はロールごとに設定 `staff-role-permissions` から許可する操作を集め、`action` がその中に 1 つでもあれば許可する
-- `resource.ownerId` が空（全件を対象にする）のときは、`subject.id` と同じにならないので、一般利用者の `task:create` 以外の操作は拒否になる
-
-設定に無いロールは、許可する操作が 0 件のロールとして扱う。そのため、ロールが空の社員と、設定に無いロールだけを持つ社員は、どの操作も拒否される。
+- 社員が複数のロールを持つとき、認可 API は、ロールごとに設定 `staff-role-permissions` から許可する操作を集める。`action` がその中に 1 つでもあれば、許可する
+- 設定に無いロールは、許可する操作が 0 件のロールとして扱う。そのため、ロールが空の社員と、設定に無いロールだけを持つ社員は、どの操作も拒否される
+- `resource.ownerId` が空（全件を対象にする）のときは、`subject.id` と同じにならない。そのため、一般利用者の `task:create` 以外の操作は、拒否になる
 
 ## 判定に使わない項目
 
-次の一覧は、判定に使わない項目を示す。BFF はこれらを渡すが、値を変えても結果は変わらない。
+次の項目は、値を変更しても結果が変わらない。このアプリでは、BFF はこれらの項目も渡す。
 
-- `resource.type`（`task`、`account` など）。認可 API は、対象の種類を `action` の名前（`task:read` の `task`）だけで区別する
-- 社員のときの `resource.ownerId`。社員は、ロールに操作があれば、誰のものでも操作できる
+- `resource.type`（`task`、`account` など）: 認可 API は、対象の種類を、`action` の名前（`task:read` の `task`）だけで区別する
+- 社員のときの `resource.ownerId`: 社員は、ロールに操作があれば、所有者が誰の対象でも操作できる
 - 一般利用者のときの `subject.roles`
 
 ## テスト
 
-次の表は、`authz` リポジトリの中で確かめることを示す。Karate は、API を HTTP で呼んで確かめるテストである。
-
-| 層 | 場所 | 確かめること |
-|---|---|---|
-| 単体 | `authz/src/test/` の `PolicyTest` | 一般利用者が自分のタスクだけを操作でき、所有者が空の一覧と完了が拒否されること。社員の可否がロールで決まること。設定に無い操作とロールが拒否されること |
-| Karate | `authz/karate/features/decisions.feature`（`authz/compose.test.yaml` で認可 API を起動して実行） | ロールが空の社員が拒否されること |
-
-単体テストは、設定ファイルを読まず、テストの中で組み立てた操作の一覧で判定を確かめる。`application.yml` の値そのものを確かめるのは Karate である。
+- 単体テスト（`PolicyTest`）: 次の 3 つを確かめる
+  - 一般利用者が自分のタスクだけを操作でき、所有者が空の一覧と完了が拒否される
+  - 社員の可否が、ロールで決まる
+  - 設定に無い操作と、設定に無いロールが拒否される
+- 単体テストは、設定ファイルを読まない。テストの中で組み立てた操作の一覧で、判定を確かめる。`authz/src/main/resources/application.yml` の値での判定は、API テストで確かめる（[操作ごとの可否の「テスト」](action-permissions.md#テスト)）
+- API テスト: ロールが空の社員が拒否されることを確かめる

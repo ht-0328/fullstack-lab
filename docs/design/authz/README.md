@@ -1,27 +1,47 @@
 # 認可 API の全体像
 
-この文書は、`authz` リポジトリが作る認可 API の全体像と、このフォルダの文書の案内を記す。認可 API は、主体（操作をしようとしている利用者）、操作、対象を受け取り、その操作をしてよいかを返す API で、BFF（画面専用のサーバー側 API。[用語](../../architecture/README.md#用語)）からだけ呼ばれる。細かい決まりは、作るもの 1 つにつき 1 本の文書に分けてあり、この文書には書かない。リクエストと応答の項目は、契約（領域同士の API の取り決め。[用語](../../architecture/README.md#用語)）の [authz.yaml](../../../authz/openapi/authz.yaml) にある。
+この文書は、`authz` リポジトリが作る認可 API の設計の全体像を説明する。認可 API は、主体、操作、対象を受け取り、その操作を許可するかどうかを判定する。
 
-## このフォルダで使う語
+- 機能: 認可の判定。主体、操作、対象を受け取り、許可するかどうかと理由を返す（[仮定 4](../../architecture/README.md#仮定)）
+- 呼び出し元: このアプリでは BFF。認可 API 自身は、呼び出し元の認証を行わない（[認可の判定](decision-endpoint.md)）
+- 判定の方法: 社員はロールで、一般利用者は対象の所有者かどうかで判定する（[仮定 5、6](../../architecture/README.md#仮定)）。順序は [判定の順序](decision-order.md) に、許可する操作の一覧を置く設定ファイルは [認可 API の設定](settings.md) にある
+- DB と他のサービス: 使わない。認可 API は、判定の結果を返すだけである
+- 稼働の確認: Spring Boot Actuator の `health`。公開の範囲は、[認可 API の設定](settings.md) にある
+- IF（エンドポイント、リクエスト、レスポンス、ステータスコードと条件）: [認可 API の IF の文書](../../reference/authz/README.md) にある。契約（仕様）の [authz.yaml](../../../authz/openapi/authz.yaml) から生成した文書で、このフォルダの文書には書き写さない
+- 単体テスト: `authz/src/test/` の `PolicyTest`
+- API テスト（Karate）: `authz/karate/features/decisions.feature`。`authz/compose.test.yaml` で認可 API を起動して実行する
 
-次の表は、このフォルダの文書で使う語のうち、architecture の「用語」の表に無い製品名、仕組み、このアプリの語の意味を示す。「用語」の表にある語（BFF、JWT、IdP、入口、契約 など）の意味は、[architecture の「用語」](../../architecture/README.md#用語) にある。個別の文書は、これらの語に一言を繰り返さない。
+## 文書の一覧
+
+| 文書 | 内容 |
+|---|---|
+| [認可の判定](decision-endpoint.md) | `POST /authz/v1/decisions` の処理内容、呼び出し元、リクエストヘッダー、判定のログ、エラーレスポンス |
+| [判定の順序](decision-order.md) | 許可か拒否かを決める順序と、判定に使わない項目 |
+| [操作ごとの可否](action-permissions.md) | 利用者の種別とロールごとの、操作の可否 |
+| [判定の理由（`reason`）の文字列](reason-strings.md) | レスポンスとログの `reason` に入る文字列 |
+| [認可 API の設定](settings.md) | 設定ファイル `application.yml` のキーと、その説明 |
+| [操作とロールの追加](adding-actions-and-roles.md) | 操作やロールを追加するときの変更箇所 |
+
+## 用語
+
+このフォルダの文書で使う語のうち、[architecture の「用語」](../../architecture/README.md#用語) に無いもの。BFF、JWT、IdP、入口、契約などは、architecture の「用語」にある。
 
 | 語 | 意味 |
 |---|---|
 | 主体 | 操作をしようとしている利用者。リクエストの `subject` |
-| ロール | 社員に付ける権限の名前。IdP のグループ名と同じ |
+| ロール | 社員に付ける権限の名前。このアプリでは、IdP のグループ名と同じにする |
 | Spring Boot | Web アプリを作る Java 系のフレームワーク。認可 API はこれで作る |
 | Actuator | アプリの状態を HTTP で返す Spring Boot の機能 |
-| Problem Details | RFC 9457 が決める、エラーの内容を JSON で返す標準の形（`application/problem+json`） |
+| Problem Details | RFC 9457 が決める、エラーの内容を JSON で返す標準の形式（`application/problem+json`） |
 | Karate | API を HTTP で呼んで確かめるテスト |
 
 ## 処理の流れ
 
-BFF は、検証済みの JWT（IdP が署名して発行するトークン。[用語](../../architecture/README.md#用語)）から主体を組み立て、操作と対象を添えて認可 API に渡す。認可 API は、設定ファイルから許可する操作の一覧を読んで判定する。
+図には、誰が誰をどの順に呼ぶか、パス、ステータスコード、主な分岐を描く。値と理由は、個別の文書にある。
 
-### 判定
+### 認可の判定
 
-次の図は、BFF が認可 API に操作の可否を問い合わせてから応答を受け取るまでの流れを示す。
+`POST /authz/v1/decisions` の流れ。このアプリでは、BFF が、検証済みの JWT から主体を組み立て、操作と対象と合わせて認可 API に渡す。
 
 ```mermaid
 sequenceDiagram
@@ -37,29 +57,11 @@ sequenceDiagram
   end
 ```
 
-- 認可 API は、利用者の種別で判定の方法を分ける。社員はロールで、一般利用者は対象の所有者かどうかで判定する（[判定の順序](decision-order.md)）
-- 認可 API は、拒否もエラーにはせず、許可かどうかと理由を返す（[判定のエンドポイント](decision-endpoint.md)）
-- 認可 API は、DB も他のサービスも使わない（[判定のエンドポイント](decision-endpoint.md)）
-
-エンドポイントの細部は [判定のエンドポイント](decision-endpoint.md) に、許可と拒否を決める順序の図は [判定の順序](decision-order.md) にある。
-
-## 文書の一覧
-
-次の表は、このフォルダの文書と、それぞれの内容を示す。
-
-| 文書 | 内容 |
-|---|---|
-| [判定のエンドポイント](decision-endpoint.md) | 認可 API の呼び出し元、エンドポイントの応答、判定のログ、エラーの条件 |
-| [判定の順序](decision-order.md) | 許可と拒否を決める順序と、判定に使わない項目 |
-| [操作ごとの可否](action-permissions.md) | 利用者の種別とロールごとの、操作の可否 |
-| [判定の理由（`reason`）の文字列](reason-strings.md) | 応答とログの理由に入る文字列 |
-| [設定](settings.md) | 設定ファイルのキーと、それぞれが決めること |
-| [操作とロールの追加](adding-actions-and-roles.md) | 操作やロールの追加で変える場所 |
+- 許可か拒否かを決める順序は、[判定の順序](decision-order.md) のフローチャートにある
+- 拒否はエラーにせず、200 で返す。400 の条件と、判定のログの項目は、[認可の判定](decision-endpoint.md) にある
 
 ## 関連
 
-次の文書は、認可 API を変えるときに合わせて開くものである。
-
 - 構成全体と用語: [architecture](../../architecture/README.md)
-- 認可 API を呼ぶ側: [BFF と画面の全体像](../web/README.md)
+- 呼び出し元: [BFF と画面の全体像](../web/README.md)
 - 契約: [authz.yaml](../../../authz/openapi/authz.yaml)
