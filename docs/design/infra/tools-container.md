@@ -1,26 +1,31 @@
 # 道具のコンテナ
 
-道具のコンテナは、AWS CLI（AWS をコマンドで操作する公式の道具）と Terraform（AWS の構成をコードで書いて作る道具）を入れたコンテナである。開発者は、手元（開発者が作業する PC。[用語](../../architecture/README.md#用語)）のホスト（コンテナを動かす側の環境）にこの 2 つを入れず、このコンテナの中で動かす。この文書は、コンテナの作りを記す。コンテナで動かす決まりと理由は [ADR-0005](../../adr/ADR-0005-infra-tools-container.md) にある。
+この文書は、AWS CLI と Terraform を入れた道具のコンテナの構成を説明する。
 
-このフォルダの全体と、使う語の意味は [インフラの全体像](README.md) にある。
+- 用途: 開発者は、手元のホストに AWS CLI と Terraform を入れず、このコンテナの中で実行する
+- コンテナで実行する方針と理由: [ADR-0005](../../adr/ADR-0005-infra-tools-container.md)
+- インフラ全体の設計: [インフラの全体像](README.md)
 
-## 置き場所と起動の方法
+## 定義ファイルと起動方法
 
-道具のコンテナの定義は、`infra/Dockerfile`、`infra/compose.yaml`、`infra/.dockerignore` にある。開発者は、`infra/` で `docker compose run --rm tools` を打ってコンテナの中のシェルに入り、`aws login --remote` や `terraform plan` を公式の文書どおりに打つ。ログインの方法は [AWS へのログイン](aws-login.md) にある。
+- 定義ファイル: `infra/Dockerfile`、`infra/compose.yaml`、`infra/.dockerignore`
+- 起動: 開発者は、`infra/` で `docker compose run --rm tools` を実行し、コンテナの中のシェルに入る
+- コンテナの中では、`aws login --remote` や `terraform plan` を、公式の文書どおりに実行する
+- ログイン方法は、[AWS へのログイン](aws-login.md) にある
 
-## コンテナの作り
+## コンテナの構成
 
-次の表は、道具のコンテナの作りを示す。値の出所は `infra/Dockerfile` と `infra/compose.yaml` である。
+値の出所は、`infra/Dockerfile` と `infra/compose.yaml` である。
 
 | 項目 | 内容 |
 |---|---|
-| イメージ | 公式の `amazon/aws-cli` のイメージに、公式の `hashicorp/terraform` のイメージから取り出した Terraform を足す |
+| イメージ | 公式の `amazon/aws-cli` のイメージに、公式の `hashicorp/terraform` のイメージから取り出した Terraform を追加する |
 | バージョン | `infra/Dockerfile` の 2 つの `FROM` のタグで固定する。固定している値は AWS CLI 2.39.3、Terraform 1.17.1 である |
-| バージョンの下限 | AWS CLI は 2.32.0 以上（`aws login` が使えるバージョン）。Terraform は 1.15.0 以上（下限の出所は [Terraform の state の置き場所の「`aws login` の認証情報を読めるバージョン」](terraform-state-bucket.md#aws-login-の認証情報を読めるバージョン)） |
-| 動かすユーザー | ホストのユーザー（既定は UID 1000。違うときは環境変数 `HOST_UID` と `HOST_GID` で渡す）。コンテナが書いた `.terraform/` などの所有者を root にしないためである |
-| 渡すディレクトリ | `infra/` をコンテナの `/work` に、ホストの `~/.aws` をコンテナの `/home/infra/.aws` に、どちらも書き込みできる形で渡す。`~/.aws` を書き込みできる形にするのは、AWS CLI が期限の近い認証情報を更新して書き戻すためである |
-| リージョン | 環境変数 `AWS_REGION` に `ap-northeast-1` を入れる |
+| バージョンの下限 | AWS CLI は 2.32.0 以上（`aws login` を使えるバージョン）。Terraform は 1.15.0 以上（下限の出所は [Terraform の state の置き場所の「`aws login` の認証情報を読めるバージョン」](terraform-state-bucket.md#aws-login-の認証情報を読めるバージョン)） |
+| 実行ユーザー | ホストのユーザー（既定は UID 1000。違うときは環境変数 `HOST_UID` と `HOST_GID` で指定する）。コンテナが書いた `.terraform/` などの所有者を root にしないためである |
+| マウントするディレクトリ | `infra/` をコンテナの `/work` に、ホストの `~/.aws` をコンテナの `/home/infra/.aws` に、どちらも書き込み可能でマウントする。`~/.aws` を書き込み可能にするのは、AWS CLI が期限の近い認証情報を更新して書き戻すためである |
+| リージョン | 環境変数 `AWS_REGION` に `ap-northeast-1` を設定する |
 
-## 確認の方法
+## 確認方法
 
-道具のイメージが作れることと、コンテナの中で 2 つの道具が動くことは、[infra リポジトリの CI](infra-ci.md) が確かめる。
+- 道具のイメージを作れることと、コンテナの中で AWS CLI と Terraform が動くことは、[infra リポジトリの CI](infra-ci.md) が確かめる
