@@ -1,50 +1,47 @@
 # アカウントの登録（`POST /auth/v1/customers`）
 
-この文書は、認証 API（[全体像](README.md)）の `POST /auth/v1/customers` の処理を記す。このエンドポイントは、一般利用者のアカウントを、Keycloak（一般利用者のログインを受け付けてトークンを発行するサービス。[用語](../../architecture/README.md#用語)）に作る。作るには、Keycloak の Admin REST API（Keycloak のユーザーの作成や更新を行う管理用の API。以下 Admin API）を呼ぶ。リクエストと応答の項目は、契約（領域同士の API の取り決め。[用語](../../architecture/README.md#用語)）の [auth.yaml](../../../auth/openapi/auth.yaml) にあるので、この文書には書き写さない。
+この文書は、認証 API のエンドポイント `POST /auth/v1/customers`（アカウントの登録）の処理内容と、その中で行う Admin API の呼び出しを説明する。
 
-この文書では、アプリを使う人を「利用者」、Keycloak に登録されたアカウントを「Keycloak のユーザー」と書き分ける。realm は、Keycloak の中で、Keycloak のユーザーとクライアントをまとめる区画である。
+- IF: [`POST /auth/v1/customers`](../../reference/auth/Apis/CustomersApi.md#post-authv1customers)
+- 処理の流れの図: [全体像の「アカウントの登録」](README.md#アカウントの登録)
+- 認証 API 全体の設計: [認証 API の全体像](README.md)
 
-流れは [全体像の「アカウントの登録」](README.md#アカウントの登録) の図にある。入力が不正なときは、認証 API は Keycloak を呼ばずに 400 を返す。
+## 処理内容
 
-## 処理と応答
+- 入力の検証: 入力の制約（必須かどうか、文字数、メールアドレスの形式）は、仕様にある。検証するのは、仕様から生成したコードである
+- 入力が制約に違反しているリクエストには、Keycloak を呼ばずに 400 を返す
+- 入力が制約を満たしていれば、Keycloak のユーザーを作成し、realm ロール `customer`（[realm `customer` の定義](keycloak-realm-customer.md)）を付与する
+- レスポンスの `id` には、Keycloak が振った Keycloak のユーザーの ID を返す
 
-認証 API は、入力を検証し、Keycloak のユーザーを作り、realm ロール `customer`（一般利用者を示すロール。[realm `customer` の定義](keycloak-realm-customer.md)）を付ける。次の表は、応答を示す。エラーの形と、Keycloak の失敗の扱いは [エラー応答](error-responses.md) にある。
+## Admin API の呼び出し
 
-| 場合 | 応答 |
-|---|---|
-| 登録できた | 201 と登録したアカウント。`id` は Keycloak のユーザーの ID |
-| 入力が不正 | 400 |
-| メールアドレスが登録済み | 409 |
-
-Keycloak のユーザーの ID は、利用者がログインしたあとの JWT（Keycloak が署名して発行するトークン。[用語](../../architecture/README.md#用語)）の `sub` と同じ値である。
-
-## 入力の検証
-
-入力の決まり（必須かどうか、文字数、メールアドレスの形）は契約 auth.yaml にあり、契約から生成したコードが検証する。
-
-## Admin API の呼び出しごとの値と条件
-
-Keycloak のユーザーを作る呼び出しと、ロールを付ける呼び出しは別である。そのため認証 API は、ロールを付けられなかったときに作った Keycloak のユーザーを消し、ロールの無い Keycloak のユーザーを残さないようにしている。Admin API を呼ぶためのトークンは [Admin API 用のトークン](keycloak-admin-token.md) に、接続先とタイムアウトは [Keycloak への接続の設定](keycloak-connection.md) にある。
-
-次の表は、呼び出しごとに、全体像の図に無い値と条件を示す。
+呼び出しの順序は、全体像の図にある。次の表は、図に無い値と条件である。
 
 | 呼び出し | 値と条件 |
 |---|---|
-| `POST /admin/realms/{realm}/users` | ユーザー名とメールアドレスの両方に `email` を入れ、有効、メールアドレスは確認済み、パスワードは一時的でないものとして作る。Keycloak が振った ID は、応答の `Location` ヘッダーの末尾から取る |
-| `GET /admin/realms/{realm}/roles/customer` | realm ロール `customer` の定義（ID と名前）を取る |
-| `DELETE /admin/realms/{realm}/users/{id}` | ロールの定義の取得か付与で、Keycloak がエラーの応答を返した、接続できない、応答がタイムアウトした、のどれかのときに呼ぶ。消したあと、元の失敗をエラーとして返す。消すことにも失敗したら、ログに記録するだけにする |
+| `POST /admin/realms/{realm}/users` | ユーザー名とメールアドレスの両方に、`email` を設定する。有効、メールアドレスは確認済み、パスワードは一時的でないものとして作成する。Keycloak が振った ID は、レスポンスの `Location` ヘッダーの末尾から取得する |
+| `GET /admin/realms/{realm}/roles/customer` | realm ロール `customer` の定義（ID と名前）を取得する |
+| `POST /admin/realms/{realm}/users/{id}/role-mappings/realm` | 取得した realm ロール `customer` の定義（ID と名前）を送る |
+| `DELETE /admin/realms/{realm}/users/{id}` | ロールの定義の取得か付与で、Keycloak がエラーのレスポンスを返した、接続できない、レスポンスがタイムアウトした、のどれかの場合に呼ぶ。削除にも失敗したら、ログに記録するだけにする |
 
-認証 API は、確認メールを送らない。付けるロールの名前は、`auth/src/main/resources/application.yml` の `auth.keycloak.customer-role` で決める。
+- Keycloak のユーザーの作成と、ロールの付与は、別の呼び出しである。そのため、ロールを付与できなかったら、作成した Keycloak のユーザーを削除する。ロールの無い Keycloak のユーザーを残さないためである
+- メールアドレスを確認済みとして作成するのは、認証 API が確認メールを送らないためである
+- 付与するロールの名前は、`auth/src/main/resources/application.yml` の `auth.keycloak.customer-role` で決める
+- Admin API を呼ぶためのトークンは、[Admin API 用のトークン](keycloak-admin-token.md) にある
+- 接続先とタイムアウトは、[Keycloak への接続の設定](keycloak-connection.md) にある
+- Keycloak の失敗で返すエラーは、[エラーレスポンス](error-responses.md) にある
 
 ## ログ
 
-認証 API は、登録を、Keycloak のユーザーの ID とリクエストの ID でログに記録する。ログに出さないものは [エラー応答の「ログに出す内容」](error-responses.md#ログに出す内容) にある。
+- 登録を、Keycloak のユーザーの ID とリクエストの ID でログに記録する
+- ログに出さない値は、[エラーレスポンスの「ログ」](error-responses.md#ログ) にある
 
 ## テスト
 
-次の表は、`auth` リポジトリの中で、登録について確かめることを示す。Karate は、API を HTTP で呼んで確かめるテストである。
-
-| 層 | 場所 | 確かめること |
-|---|---|---|
-| 単体 | `auth/src/test/` の `CustomerAccountServiceTest`（Keycloak の応答を Spring の MockRestServiceServer で再現する） | 登録での呼び出しの順と中身、重複の扱い、ロールを付けられないときの削除 |
-| Karate | `auth/karate/features/customers.feature`（`auth/compose.test.yaml` で認証 API と Keycloak を起動して実行。Keycloak は realm `customer` の定義を取り込む） | 登録、重複の 409、入力の不正の 400。登録した Keycloak のユーザーで Keycloak からトークンを取ると、`sub` が登録の `id` と同じで、ロール `customer` が入っていること |
+- 単体テスト: Admin API の呼び出しの順序と、`POST /admin/realms/{realm}/users` に送る内容（ユーザー名、メールアドレス、姓、名、確認済み、一時的でないパスワード）を確かめる
+- 単体テスト: 取得したロールの定義（ID と名前）を、ロールの付与の呼び出しに送ることを確かめる
+- 単体テスト: `POST /admin/realms/{realm}/users` に Keycloak が 409 を返すと、メールアドレスが登録済みのエラーになることを確かめる
+- 単体テスト: ロールの定義の取得に Keycloak が 500 を返すと、作成した Keycloak のユーザーを削除することを確かめる
+- API テスト: 登録できることと、同じメールアドレスの 2 回目の登録が 409 になることを確かめる
+- API テスト: 入力が制約に違反していると 400 になることを確かめる。確かめる入力は、短いパスワード、形式の違うメールアドレス、空の姓、必須項目の不足である
+- API テスト: 登録した Keycloak のユーザーで Keycloak からトークンを取得し、トークンの `sub`（利用者の ID）が登録の `id` と同じで、ロール `customer` が入っていることを確かめる
