@@ -1,53 +1,47 @@
 # パスワードの変更（`PUT /auth/v1/customers/{id}/password`）
 
-この文書は、認証 API（[全体像](README.md)）の `PUT /auth/v1/customers/{id}/password` の処理を記す。このエンドポイントは、一般利用者のアカウントの現在のパスワードを確かめてから、新しいパスワードに変える。アカウントは、Keycloak（一般利用者のログインを受け付けてトークンを発行するサービス。[用語](../../architecture/README.md#用語)）に登録されたアカウントで、この文書では「Keycloak のユーザー」と書く。リクエストと応答の項目は、契約（領域同士の API の取り決め。[用語](../../architecture/README.md#用語)）の [auth.yaml](../../../auth/openapi/auth.yaml) にあるので、この文書には書き写さない。
+この文書は、認証 API のエンドポイント `PUT /auth/v1/customers/{id}/password`（パスワードの変更）の処理内容と、現在のパスワードの確認を説明する。
 
-流れは [全体像の「パスワードの変更」](README.md#パスワードの変更) の図にある。入力が不正なときは、認証 API は Keycloak を呼ばずに 400 を返す。
+- IF: [`PUT /auth/v1/customers/{id}/password`](../../reference/auth/Apis/CustomersApi.md#put-authv1customersidpassword)
+- 処理の流れの図: [全体像の「パスワードの変更」](README.md#パスワードの変更)
+- 認証 API 全体の設計: [認証 API の全体像](README.md)
 
-## 処理と応答
+## 処理内容
 
-認証 API は、入力を検証し、現在のパスワードを Keycloak で確かめてから、新しいパスワードに変える。次の表は、応答を示す。エラーの形と、Keycloak の失敗の扱いは [エラー応答](error-responses.md) にある。
-
-| 場合 | 応答 |
-|---|---|
-| 変更できた | 204（本文なし） |
-| 入力が不正 | 400 |
-| Keycloak のユーザーが無い | 404 |
-| 現在のパスワードが違う | 403 |
-
-## 入力の検証
-
-入力の決まり（必須かどうか、文字数）は契約 auth.yaml にあり、契約から生成したコードが検証する。認証 API は、新しいパスワードが現在のパスワードと同じかどうかを確かめない。
-
-## Keycloak の呼び出しごとの値と条件
-
-Keycloak の Admin REST API（Keycloak のユーザーの作成や更新を行う管理用の API。以下 Admin API）のパスワードの再設定は、現在のパスワードを確かめない。そのため認証 API が、変える前に現在のパスワードを確かめる。Admin API を呼ぶためのトークンは [Admin API 用のトークン](keycloak-admin-token.md) に、接続先とタイムアウトは [Keycloak への接続の設定](keycloak-connection.md) にある。`{realm}` は、Keycloak の中で Keycloak のユーザーとクライアントをまとめる区画の名前である。
-
-次の箇条書きは、呼び出しごとに、全体像の図に無い値と条件を示す。
-
-- 認証 API は、現在のパスワードの確認に、Keycloak から取ったユーザー名を使う（方法は「現在のパスワードの確認」の節）
-- 認証 API は、`reset-password` で、`newPassword` を一時的でないパスワードとして設定する
-- 認証 API は、現在のパスワードの確認では `newPassword` を Keycloak に送らない。確認で得たトークンは、確認にだけ使って捨てる
+- 入力の検証: 入力の制約（必須かどうか、文字数）は、仕様にある。検証するのは、仕様から生成したコードである
+- 入力が制約に違反しているリクエストには、Keycloak を呼ばずに 400 を返す
+- Admin API のパスワードの再設定（`reset-password`）は、現在のパスワードを確かめない。そのため、認証 API が、変更する前に現在のパスワードを確認する
+- 現在のパスワードの確認では、`newPassword` を Keycloak に送らない
+- `reset-password` では、`newPassword` を一時的でないパスワードとして設定する
+- Admin API を呼ぶためのトークンは、[Admin API 用のトークン](keycloak-admin-token.md) にある
+- 接続先とタイムアウトは、[Keycloak への接続の設定](keycloak-connection.md) にある
 
 ## 現在のパスワードの確認
 
-認証 API は、現在のパスワードが正しいかを、そのパスワードでトークンを取れるかどうかで確かめる。使うのは Direct Access Grants（ユーザー名とパスワードを直接送ってトークンを得るフロー）である。送る先は、Keycloak のトークンエンドポイント（`/realms/{realm}/protocol/openid-connect/token`）である。
+- 現在のパスワードが正しいかどうかは、そのパスワードでトークンを取得できるかどうかで確かめる
+- 使うフローは、Direct Access Grants である
+- リクエストの送信先は、Keycloak のトークンエンドポイントである
+- 送る値は、`grant_type=password`、クライアント `auth-api`（[realm `customer` の定義](keycloak-realm-customer.md)）の ID とクライアントシークレット、Admin API で取得した Keycloak のユーザーのユーザー名、現在のパスワードである
+- 確認で取得したトークンは、確認にだけ使って破棄する
 
-- 認証 API は、トークンエンドポイントに `grant_type=password`、クライアント `auth-api`（認証 API だけが使う Keycloak のクライアント。[realm `customer` の定義](keycloak-realm-customer.md)）の ID とクライアントシークレット、Keycloak のユーザーのユーザー名、現在のパスワードを送る
-- Keycloak が 2xx を返したら、認証 API は現在のパスワードが正しいとみなす
-- Keycloak が 400 か 401 を返し、応答の本文に `invalid_grant` があれば、認証 API は現在のパスワードが違うとみなす
-- Keycloak が `invalid_grant` の無い 400 を返したら、認証 API は Keycloak が入力を拒んだものとして 400 を返す（[エラー応答](error-responses.md)）
-- それ以外の 4xx（`invalid_grant` の無い 401 を含む）は、認証 API は想定外の応答として 502 を返す
+次の表は、トークンエンドポイントの 2xx と 4xx のレスポンスごとの、認証 API の動作である。5xx、接続の失敗、タイムアウトで返すエラーは、[エラーレスポンス](error-responses.md) にある。
+
+| Keycloak のレスポンス | 認証 API の動作 |
+|---|---|
+| 2xx | 現在のパスワードが正しいとみなす |
+| 400 か 401 で、本文に `invalid_grant` がある | 現在のパスワードが違うとみなし、403 を返す |
+| `invalid_grant` の無い 400 | Keycloak が入力を拒否したものとして、400 を返す（[エラーレスポンス](error-responses.md)） |
+| そのほかの 4xx（`invalid_grant` の無い 401 を含む） | 想定外のレスポンスとして、502 を返す |
 
 ## ログ
 
-認証 API は、パスワード変更と、現在のパスワードの不一致を、Keycloak のユーザーの ID とリクエストの ID でログに記録する。ログに出さないものは [エラー応答の「ログに出す内容」](error-responses.md#ログに出す内容) にある。
+- パスワードの変更と、現在のパスワードの不一致を、Keycloak のユーザーの ID とリクエストの ID でログに記録する
+- ログに出さない値は、[エラーレスポンスの「ログ」](error-responses.md#ログ) にある
 
 ## テスト
 
-次の表は、`auth` リポジトリの中で、パスワード変更について確かめることを示す。Karate は、API を HTTP で呼んで確かめるテストである。
-
-| 層 | 場所 | 確かめること |
-|---|---|---|
-| 単体 | `auth/src/test/` の `CustomerAccountServiceTest`（Keycloak の応答を Spring の MockRestServiceServer で再現する） | 現在のパスワードが違えば再設定を呼ばず、確認には新しいパスワードを送らないこと |
-| Karate | `auth/karate/features/customers.feature`（`auth/compose.test.yaml` で認証 API と Keycloak を起動して実行。Keycloak は realm `customer` の定義を取り込む） | 現在のパスワードが違うときの 403、変更の 204。変更後は新しいパスワードで Keycloak からトークンを取れ、古いパスワードでは取れないこと。無い ID の 404 |
+- 単体テスト: 現在のパスワードが違えば、`reset-password` を呼ばないことを確かめる
+- 単体テスト: 現在のパスワードの確認に、新しいパスワードを送らないことを確かめる
+- API テスト: 現在のパスワードが違うと 403 になることと、正しいと 204 になることを確かめる
+- API テスト: 変更後は、新しいパスワードで Keycloak からトークンを取得でき、古いパスワードでは取得できないことを確かめる
+- API テスト: 無い ID が 404 になることを確かめる
