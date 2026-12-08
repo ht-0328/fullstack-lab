@@ -1,32 +1,36 @@
 # 操作ごとの可否
 
-この文書は、`authz` リポジトリが作る認可 API が、操作ごとに誰へ許可を返すかを記す。認可 API は、主体（操作をしようとしている利用者）、操作、対象を受け取り、その操作をしてよいかを返す API で、BFF（画面専用のサーバー側 API。[用語](../../architecture/README.md#用語)）からだけ呼ばれる。可否を決める順序は [判定の順序](decision-order.md) に、可否の元になる設定は [設定](settings.md) にある。
+この文書は、認可 API が、操作ごとに、どの利用者に許可を返すかを説明する。
 
-このフォルダの全体と、使う語の意味は [認可 API の全体像](README.md) にある。
+- 可否を決める順序: [判定の順序](decision-order.md)
+- 可否の元になる設定: [認可 API の設定](settings.md)
+- 認可 API 全体の設計: [認可 API の全体像](README.md)
 
-## 可否の表
+## 可否の一覧
 
-次の表は、設定にある操作のすべてについて、利用者の種別ごとの可否を示す。社員の列の `task-viewer` と `task-admin` は、社員に付けるロール（権限の名前）である。
+設定にある操作のすべてについての、利用者の種別とロールごとの可否。社員は `task-viewer` と `task-admin` のロールで、一般利用者は対象の所有者かどうかで決まる（[仮定 5、6](../../architecture/README.md#仮定)）。
 
-| 操作 | 意味 | 一般利用者 | 社員 `task-viewer` | 社員 `task-admin` |
+| 操作 | 説明 | 一般利用者 | 社員（`task-viewer`） | 社員（`task-admin`） |
 |---|---|---|---|---|
 | `task:list` | タスクの一覧を見る | 自分のタスクだけ | 可 | 可 |
 | `task:read` | タスクの詳細を見る | 自分のタスクだけ | 可 | 可 |
 | `task:create` | タスクを登録する | 可 | 不可 | 可 |
 | `task:complete` | タスクを完了にする | 自分のタスクだけ | 不可 | 可 |
-| `account:change-password` | パスワードを変える | 自分のアカウントだけ | 不可 | 不可 |
+| `account:change-password` | パスワードを変更する | 自分のアカウントだけ | 不可 | 不可 |
 | 設定に無い操作（例: `task:delete`） | — | 不可 | 不可 | 不可 |
 
-## 可否の条件と、社員に付けない操作の理由
+- `account:change-password` は、社員のどのロールにも付けない。社員のアカウントは、このアプリの外にある社員用の IdP が管理するためである
 
-表の「自分のタスクだけ」「自分のアカウントだけ」は、`resource.ownerId` が `subject.id` と同じときだけ許可することを指す。`resource.ownerId` が空のときと、社員が複数のロールを持つときの扱いは [判定の順序](decision-order.md) にある。BFF は、一般利用者の一覧では `resource.ownerId` に本人の ID を入れて問い合わせる。
+## 可否の条件
 
-`account:change-password` を社員のどのロールにも付けないのは、社員のアカウントを、このシステムの外にある社員用の IdP（ログインを受け付けてトークンを発行するサービス。[用語](../../architecture/README.md#用語)）が管理するためである。
+- 「自分のタスクだけ」「自分のアカウントだけ」は、`resource.ownerId` が `subject.id` と同じときだけ許可する、という条件である
+- `resource.ownerId` が空のときと、社員が複数のロールを持つときの動作は、[判定の順序](decision-order.md#順序) にある
+- このアプリでは、BFF は、一般利用者のタスクの一覧では、`resource.ownerId` に本人の ID を入れて問い合わせる
 
 ## テスト
 
-次の表は、`authz` リポジトリの中で確かめることを示す。Karate は、API を HTTP で呼んで確かめるテストである。
-
-| 層 | 場所 | 確かめること |
-|---|---|---|
-| Karate | `authz/karate/features/decisions.feature`（`authz/compose.test.yaml` で認可 API を起動して実行） | 「可否の表」の節の表の主な組み合わせ（一般利用者の本人と他人、`task-viewer` の閲覧の許可と登録、完了の拒否、`task-admin` の登録と完了の許可）。`account:change-password` が一般利用者の本人だけに許可され、社員には拒否されること |
+- API テスト: 「可否の一覧」の表の主な組み合わせを確かめる
+  - 一般利用者: 本人のタスクは許可され、他人のタスクは拒否される
+  - `task-viewer` の社員: 一覧と詳細は許可され、登録と完了は拒否される
+  - `task-admin` の社員: 登録と完了が許可される
+  - `account:change-password`: 一般利用者の本人だけに許可され、社員には拒否される
