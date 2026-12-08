@@ -54,5 +54,5 @@ API は、外部サービスから補足情報を取れないときに 502 を�
 
 次の文書は、BFF が呼ぶ API の側の処理を書いたものである。
 
-- API のタスクの取得: [API のタスクの取得](../api/task-get.md)
+- API のタスクの取得: [API のタスクの取得](../api/endpoints.md)
 - API の補足情報: [API の期限日の補足情報](../api/due-date-info.md)

@@ -26,4 +26,4 @@ BFF が認可 API に問い合わせる操作は `task:list` である（[認可
 
 次の文書は、BFF が呼ぶ API の側の処理を書いたものである。
 
-- API の一覧: [API のタスクの一覧](../api/task-list.md)
+- API の一覧: [API のタスクの一覧](../api/endpoints.md)

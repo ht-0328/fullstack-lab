@@ -144,7 +144,7 @@
 | [docs/roadmap/README.md](../roadmap/README.md) | 3 | 0 | 2026-11-04 |
 | [docs/README.md](../README.md) | 4 | 0 | 2026-11-04 |
 | [docs/design/web/](../design/web/README.md) | 3 | 2 | 2026-11-12 |
-| [docs/design/api/](../design/api/README.md) | 3 | 0 | 2026-11-12 |
+| [docs/design/api/](../design/api/README.md) | 3 | 0 | 2026-12-08 |
 | [docs/design/authz/](../design/authz/README.md) | 3 | 0 | 2026-11-12 |
 | [docs/design/auth/](../design/auth/README.md) | 3 | 2 | 2026-11-12 |
 | [docs/design/infra/](../design/infra/README.md) | 2 | 1 | 2026-11-12 |
