@@ -163,7 +163,7 @@ sequenceDiagram
   W->>P: 公開する
 ```
 
-サイトのソースの内容と、各ワークフローの設定は、[文書のサイト（fullstack-lab-docs）](docs-site.md) にある。
+サイトのソース（fullstack-lab-docs の main に置く内容）と、各ワークフローの設定は、[文書のサイト（fullstack-lab-docs）](docs-site.md) にある。
 
 ## 関連
 

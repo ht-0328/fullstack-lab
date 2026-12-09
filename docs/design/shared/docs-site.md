@@ -1,6 +1,6 @@
 # 文書のサイト（fullstack-lab-docs）
 
-この文書は、集約リポジトリの `docs/` の文書と IF の文書を、ブラウザで読めるサイトとして公開する仕組みを説明する。サイトを作る道具は集約リポジトリの `docs-site/` にあり、作ったものは公開用のリポジトリ [fullstack-lab-docs](https://github.com/ht-0328/fullstack-lab-docs) に置く。
+この文書は、集約リポジトリの `docs/` の文書と IF の文書を、ブラウザで読めるサイトとして公開する仕組みを説明する。サイトを作る設定とテンプレートは集約リポジトリの `docs-site/` に、スクリプトは集約リポジトリの `scripts/` にあり、作ったものは公開用のリポジトリ [fullstack-lab-docs](https://github.com/ht-0328/fullstack-lab-docs) に置く。
 
 - サイト: <https://ht-0328.github.io/fullstack-lab-docs/>
 - Swagger UI: <https://ht-0328.github.io/fullstack-lab-docs/swagger/>
@@ -26,6 +26,15 @@
 
 - ビルドした HTML は、置かない。fullstack-lab-docs のワークフローが、GitHub Pages に直接渡す
 - IF の文書は、集約リポジトリには置かない
+
+## サイトの設定
+
+設定は `docs-site/zensical.toml` に、Swagger UI のページは `docs-site/swagger/index.html` にある。
+
+- 見出しの id: GitHub と同じ形式にする（日本語を残す）。集約リポジトリの文書にある、見出しへのリンクをそのまま使うためである
+- mermaid のコードブロック: 図として表示する
+- Zensical のバージョン: `docs-site/requirements.txt` で固定する
+- Swagger UI: すべての契約を切り替えて表示する。サイトには API が無いので、画面からの実行はできない。ローカル環境の Swagger UI は、[Swagger UI](swagger-ui.md) にある
 
 ## サイトのソースの作成（`scripts/build-docs-site.sh`）
 
@@ -55,10 +64,6 @@
 - 相対リンクの確認: 1 で Zensical が行う。行き先のページか見出しが無いと、ビルドは失敗する
 - 3 を行う理由: Zensical が確かめるのは、相対リンクだけである。集約リポジトリの文書は、IF の文書と Swagger UI へ、サイトの URL でリンクする。行き先が無いと、スクリプトは失敗する
 - Zensical の実行: Python の公式のイメージの中で動かす。そのため、ホストに Python と Zensical は要らない
-- 見出しの id: GitHub と同じ形式にする（日本語を残す）。集約リポジトリの文書にある、見出しへのリンクをそのまま使うためである
-- mermaid のコードブロック: 図として表示する
-- Zensical のバージョン: `docs-site/requirements.txt` で固定する
-- Swagger UI: すべての契約を切り替えて表示する。サイトには API が無いので、画面からの実行はできない。ローカル環境の Swagger UI は、[Swagger UI](swagger-ui.md) にある
 
 ## 集約リポジトリのワークフロー（`.github/workflows/publish-docs.yml`）
 
