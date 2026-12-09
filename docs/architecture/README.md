@@ -3,7 +3,7 @@
 | 項目 | 内容 |
 |---|---|
 | 発信日 | 2026-10-30 |
-| 最終確認日 | 2026-11-04 |
+| 最終確認日 | 2026-12-10 |
 | 想定読者（宛先） | 構成を把握したい開発者（人と AI）、新しく参加する人 |
 | この文書を読んだあと読者ができること | 各サービスの役割、認証・認可とリクエストの流れ、業務環境の事実と学習用の仮定の区別を説明できる |
 
@@ -16,7 +16,7 @@
 次の図は、`docker compose` で起動したときのコンテナと、その間の通信を示します。矢印のラベルは、宛先の URL やパス、または通信の目的です。
 
 ```mermaid
-flowchart LR
+flowchart TB
   B[ブラウザ] -->|"localhost:8080<br/>admin.localhost:8080"| N[Nginx<br/>ALB の代替]
   B -->|"localhost:8180<br/>ログイン画面"| K[Keycloak<br/>realm: customer / staff]
   N <-->|auth_request| P1[oauth2-proxy<br/>customer]
@@ -50,31 +50,35 @@ BFF（Backend for Frontend。画面専用の API。[用語](#用語)）・認証
 次の図は、同じ構成を AWS に置くときの予定を示します。ローカルで oauth2-proxy（ログインとセッションを担う前段。[用語](#用語)）がしていることは、AWS では ALB の認証アクション（ALB が転送の前に IdP でログインさせる機能）が担います。Nginx は ALB の背後に残ります（[仮定 1](#仮定)）。
 
 ```mermaid
-flowchart LR
+flowchart TB
   B[ブラウザ] -->|HTTPS| L[ALB]
-  L -->|"mypage.example.com<br/>authenticate-oidc"| KC[Keycloak<br/>一般利用者]
   L -->|"admin.example.com<br/>authenticate-oidc"| OK[Okta<br/>社員]
+  L -->|"mypage.example.com<br/>authenticate-oidc"| KC
+  L -->|"認証が済んだリクエスト<br/>（公開パスは認証なし）"| NG
   subgraph ECS[ECS on Fargate / VPC]
+    KC[Keycloak<br/>一般利用者]
     NG[Nginx]
     NX[Nuxt]
     BF[BFF]
     AZ[認可 API]
     AU[認証 API]
     AP[API]
+    W[WireMock<br/>外部カレンダーAPI]
+    NG --> NX & BF
+    NX -->|SSR| BF
+    BF --> AZ & AU & AP
+    AU -->|Admin API| KC
+    AP -->|"/v1/days/*"| W
   end
-  L --> NG
-  NG --> NX & BF
-  NX -->|SSR| BF
-  BF --> AZ
-  BF --> AU
-  AU -->|Admin API| KC
-  BF --> AP
   AP --> RDS[(RDS for PostgreSQL)]
+  KC --> RDS
 ```
 
 ALB は Host ヘッダーごとにリスナールール（転送先と認証の有無を決める規則）を分けます（[仮定 2](#仮定)）。一般利用者向けのホスト（URL のホスト名）は Keycloak、管理画面のホストは Okta を、認証アクション `authenticate-oidc` で使います。認証が済んだら、どちらも同じ Nginx へ転送します。会員登録の公開パス（`/signup`、`/bff/signup`、`/_nuxt/*`）は、一般利用者向けのホストにだけ認証アクションなしのルールを作ります（[仮定 13](#仮定)）。
 
-AWS 上の Keycloak は ECS（AWS のコンテナ実行サービス）で自前運用します（理由は[ロードマップの「IdP の用意」](../roadmap/README.md#idp-の用意)）。
+AWS 上の Keycloak は ECS（AWS のコンテナ実行サービス）で自前運用します（理由は[ロードマップの「IdP の用意」](../roadmap/README.md#idp-の用意)）。図では、ECS で動かす Keycloak を ECS の枠の中に、AWS の外のサービスである Okta を枠の外に描いています。
+
+AWS のアイコンで描いた構成図は、図解（人が読む HTML のページ。別リポジトリ `references/architecture-notes` にある）の [AWS 構成の図解](https://ht-0328.github.io/fullstack-lab-architecture-notes/aws/aws-architecture.html) にあります。図解の構成図は、この節の図に無いサブネット、証明書、ログ、CI/CD まで描いています。
 
 ## AWS アカウント
 
@@ -257,6 +261,8 @@ CodeArtifact は AWS の成果物リポジトリ（ライブラリを登録し�
 ### Swagger UI
 
 4 つの仕様を 1 つの Swagger UI（OpenAPI の仕様をブラウザで読み、試せる画面。`/swagger/`）で見られます。Swagger UI は入口の Nginx の背後にあり、`auth_request` で守っているので、ログイン後にだけ開けます。BFF の仕様は `servers: /`（同一オリジン）なので、ログイン済みのセッションのまま「Try it out」が動きます。API、認可 API、認証 API は入口から到達できないので、参照のみです。
+
+同じ仕様は、ログインせずに、[文書のサイトの Swagger UI](https://ht-0328.github.io/fullstack-lab-docs/swagger/) でも読めます。文書のサイトは、この docs/ の文書と、仕様から生成した IF（リクエストとレスポンスの形式）の文書を公開するサイトで、作りは設計の文書 [文書のサイト](../design/shared/docs-site.md) にあります。
 
 ### 契約の設計上のポイント
 
