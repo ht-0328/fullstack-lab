@@ -1,0 +1,42 @@
+name: 公開
+
+# このリポジトリの docs/ を、Zensical で HTML にして、GitHub Pages に公開する。
+# 元は fullstack-lab の docs-site/pages.yml。このリポジトリの側では直さない。
+# fullstack-lab の main が変わると、fullstack-lab のワークフローがこのリポジトリの main を上書きし、その push でこのワークフローが動く。
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: サイトをビルドして GitHub Pages に公開
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Zensical を入れる
+        run: pip install -r requirements.txt
+      - name: docs/ を HTML にする
+        run: zensical build --clean --strict
+      - name: Swagger UI と OpenAPI の仕様を足す
+        run: cp -r swagger site/swagger
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - uses: actions/deploy-pages@v5
+        id: deployment

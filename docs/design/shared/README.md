@@ -10,7 +10,7 @@
 - realm の定義のファイル: realm `customer` は `auth` リポジトリに、realm `staff` は集約リポジトリに置く（[仮定 14](../../architecture/README.md#仮定)）
 - 領域同士のつながり: 契約と、契約から生成して publish したクライアントだけでつながる（[仮定 10](../../architecture/README.md#仮定)）
 - テストと CI: 集約リポジトリのスクリプトと CI が、全体を起動して確かめる
-- 文書の公開: 公開用のリポジトリ fullstack-lab-docs が、集約リポジトリの `docs/` の文書と IF の文書をサイトにする
+- 文書の公開: 集約リポジトリのワークフローが、`docs/` の文書と IF の文書を、公開用のリポジトリ fullstack-lab-docs に置く。fullstack-lab-docs が、サイトとして公開する
 
 ## 文書の一覧
 
@@ -143,6 +143,27 @@ sequenceDiagram
 ```
 
 バージョンと各段階の変更箇所は [契約のバージョンと変更の順序](contract-versioning.md) に、publish と取得の仕組みは [生成クライアントの publish と取得](client-distribution.md) にある。
+
+### 文書のサイトの公開
+
+開発者が集約リポジトリの main に PR をマージしてから、サイトが公開されるまでの流れ。
+
+```mermaid
+sequenceDiagram
+  participant D as 開発者
+  participant A as 集約リポジトリのワークフロー
+  participant R as fullstack-lab-docs
+  participant W as fullstack-lab-docs のワークフロー
+  participant P as GitHub Pages
+  D->>A: PR をマージする（main への push で起動する）
+  A->>A: サイトのソースを作り、ビルドしてリンクを確かめる
+  A->>R: main を上書きして push する
+  R->>W: push で起動する
+  W->>W: Zensical でビルドする
+  W->>P: 公開する
+```
+
+サイトのソースの内容と、各ワークフローの設定は、[文書のサイト（fullstack-lab-docs）](docs-site.md) にある。
 
 ## 関連
 

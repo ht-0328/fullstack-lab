@@ -8,7 +8,7 @@
 ## 実行のタイミング
 
 - CI は、PR と、main への push で動く
-- main への push では、別のワークフロー `.github/workflows/publish-docs.yml` も動き、文書のサイトを更新する（[文書のサイト](docs-site.md) の「公開のワークフロー」）
+- PR と main への push では、別のワークフロー `.github/workflows/publish-docs.yml` も動く。文書のサイトのリンク切れを確かめ、main への push では文書のサイトを更新する（[文書のサイト](docs-site.md) の「集約リポジトリのワークフロー」）
 - 集約リポジトリの main へは、PR を出し、CI が通ってからマージする（[AGENTS.md の「絶対厳守」](../../../AGENTS.md#絶対厳守)）
 
 ## 実行内容
@@ -37,4 +37,4 @@
 | `web` | 画面の型チェックと、BFF の単体テスト。BFF は、publish 済みのクライアントを GitHub Packages から取得する |
 | `infra` | [infra リポジトリの CI](../infra/infra-ci.md) |
 | 集約リポジトリ | この文書の「実行内容」 |
-| fullstack-lab-docs | [文書のサイト](docs-site.md) の「公開のワークフロー」 |
+| fullstack-lab-docs | [文書のサイト](docs-site.md) の「fullstack-lab-docs のワークフロー」 |

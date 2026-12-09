@@ -41,7 +41,7 @@ description: >-
 
 ## 6. IF の文書
 
-IF の文書は、公開用のリポジトリ [fullstack-lab-docs](https://github.com/ht-0328/fullstack-lab-docs) の GitHub Actions が、仕様から生成します（[文書のサイト](../../../docs/design/shared/docs-site.md)）。集約リポジトリには置かず、手では直しません。
+IF の文書は、集約リポジトリの GitHub Actions が、仕様から生成し、公開用のリポジトリ [fullstack-lab-docs](https://github.com/ht-0328/fullstack-lab-docs) に置きます（[文書のサイト](../../../docs/design/shared/docs-site.md)）。集約リポジトリには置かず、手では直しません。
 
 - 仕様を変えるときは、足した・変えたエンドポイント、パラメータ、項目、レスポンスに、日本語の `description`（エンドポイントは `summary` も）を書きます。レスポンスの `description` には、そのステータスコードを返す条件を書きます。空のままだと、生成した文書の「説明」の列が空になります。
-- 集約リポジトリで参照先のコミットを進める PR をマージすると、fullstack-lab-docs のワークフローが起動し、IF の文書とサイトを作り直します。
+- 集約リポジトリで参照先のコミットを進める PR をマージすると、集約リポジトリのワークフローが、IF の文書とサイトを作り直します。PR の時点で、IF の文書へのリンク切れも確かめます。

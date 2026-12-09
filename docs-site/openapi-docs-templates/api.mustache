@@ -1,0 +1,36 @@
+# エンドポイント
+
+[一覧に戻る](../README.md)
+
+| エンドポイント | 機能 |
+|---|---|
+{{#operations}}{{#operation}}| [`{{httpMethod}} {{path}}`](#{{operationId}}) | {{{summary}}} |
+{{/operation}}{{/operations}}
+
+{{#operations}}
+{{#operation}}
+<a name="{{operationId}}"></a>
+## `{{httpMethod}} {{path}}`
+
+{{{summary}}}{{#notes}}
+
+{{{.}}}{{/notes}}
+
+### リクエスト
+{{^allParams}}
+パラメータは無い。
+{{/allParams}}{{#allParams}}{{#-last}}
+| 名前 | 場所 | 型 | 必須 | 説明 |
+|---|---|---|---|---|{{/-last}}{{/allParams}}
+{{#allParams}}| `{{baseName}}` | {{#isPathParam}}パス{{/isPathParam}}{{#isQueryParam}}クエリ{{/isQueryParam}}{{#isHeaderParam}}ヘッダー{{/isHeaderParam}}{{#isBodyParam}}本文{{/isBodyParam}} | {{#isPrimitiveType}}{{dataType}}{{/isPrimitiveType}}{{^isPrimitiveType}}[{{dataType}}](../Models/{{baseType}}.md){{/isPrimitiveType}} | {{#required}}必須{{/required}}{{^required}}任意{{/required}} | {{{description}}} |
+{{/allParams}}
+
+### レスポンス
+
+| ステータスコード | 条件 | 本文 |
+|---|---|---|
+{{#responses}}| {{code}} | {{{message}}} | {{#baseType}}[{{dataType}}](../Models/{{baseType}}.md){{/baseType}}{{^baseType}}なし{{/baseType}} |
+{{/responses}}
+
+{{/operation}}
+{{/operations}}

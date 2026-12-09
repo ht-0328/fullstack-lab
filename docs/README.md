@@ -11,7 +11,7 @@ docs/ は、開発者と AI エージェントが読む文書の置き場です�
 
 人向けの図解（HTML）は、別リポジトリの [fullstack-lab-architecture-notes](../references/architecture-notes/README.md) にあり、ここの文書を元に描き直したものです。食い違ったら、ここの文書に合わせて図解を直します。
 
-docs/ の文書は、[文書のサイト](https://ht-0328.github.io/fullstack-lab-docs/) でも読めます。サイトは、公開用のリポジトリ fullstack-lab-docs が、このリポジトリの main の docs/ から作ります（設計の文書 [文書のサイト](design/shared/docs-site.md)）。
+docs/ の文書は、[文書のサイト](https://ht-0328.github.io/fullstack-lab-docs/) でも読めます。サイトは、このリポジトリの main が変わるたびに、GitHub Actions が docs/ から作り、公開用のリポジトリ fullstack-lab-docs から公開します（設計の文書 [文書のサイト](design/shared/docs-site.md)）。
 
 ## 種類と置き場所
 
@@ -24,7 +24,7 @@ docs/ の文書は、[文書のサイト](https://ht-0328.github.io/fullstack-la
 | [adr/](adr/README.md) | なぜその方針にしたか | 方針 1 件につき ADR（Architecture Decision Record。方針とその理由の記録）1 本（`ADR-NNNN-<slug>.md`）。索引と [テンプレート](adr/TEMPLATE.md) | 状態を「採用」→「廃止」と進める。決定の中身は変えず（読みやすさの修正と、「判定に迷うときの扱い」の節で認める追記と修正は可）、覆すときは新しい ADR で置き換える |
 | [roadmap/](roadmap/README.md) | いつ何をやり、いくらかかるか | フェーズと状態、着手前に決めること、AWS 化で決める構成、費用の見込み。節もこの順に並べる | フェーズの状態と費用を更新する |
 | [review/](review/README.md) | この文書は決まりどおりに書けているか。設計どおりに実装されているか | 評価エージェント（Claude Code のエージェント [doc-review](../.claude/agents/doc-review.md) と [design-review](../.claude/agents/design-review.md)）の結果。文書 1 本につき 1 ファイル。設計の文書だけは、設計の文書のフォルダ 1 つにつき 1 ファイル | 評価を回すたびに記録を更新する。何を足し、何を書き換えるかは [review/ の「記録の形」](review/README.md#記録の形) にある |
-| [fullstack-lab-docs](https://github.com/ht-0328/fullstack-lab-docs) の `docs/reference/` | API の IF（インターフェース。リクエストとレスポンスの形式）はどうなっているか | OpenAPI の仕様から生成した IF の文書。API ごとのフォルダ（[api](https://ht-0328.github.io/fullstack-lab-docs/reference/api/)、[authz](https://ht-0328.github.io/fullstack-lab-docs/reference/authz/)、[auth](https://ht-0328.github.io/fullstack-lab-docs/reference/auth/)、[bff](https://ht-0328.github.io/fullstack-lab-docs/reference/bff/)）に、エンドポイントの一覧、エンドポイントごとのリクエストとレスポンス、本文の項目を置く。このリポジトリの docs/ には置かない | 手では直さない。fullstack-lab-docs の GitHub Actions が、仕様から生成する（[文書のサイト](design/shared/docs-site.md)）。説明が足りなければ、仕様の `description` に書き足す。書き方と形式の決まり、`doc-review`、`scripts/doc-lint.py` の対象にしない |
+| [fullstack-lab-docs](https://github.com/ht-0328/fullstack-lab-docs) の `docs/reference/` | API の IF（インターフェース。リクエストとレスポンスの形式）はどうなっているか | OpenAPI の仕様から生成した IF の文書。API ごとのフォルダ（[api](https://ht-0328.github.io/fullstack-lab-docs/reference/api/)、[authz](https://ht-0328.github.io/fullstack-lab-docs/reference/authz/)、[auth](https://ht-0328.github.io/fullstack-lab-docs/reference/auth/)、[bff](https://ht-0328.github.io/fullstack-lab-docs/reference/bff/)）に、エンドポイントの一覧、エンドポイントごとのリクエストとレスポンス、本文の項目を置く。このリポジトリの docs/ には置かない | 手では直さない。このリポジトリの GitHub Actions が、仕様から生成して fullstack-lab-docs に置く（[文書のサイト](design/shared/docs-site.md)）。説明が足りなければ、仕様の `description` に書き足す。書き方と形式の決まり、`doc-review`、`scripts/doc-lint.py` の対象にしない |
 
 文書の種類は、この表のものだけです。人が環境を操作するための運用手順書（起動、デプロイ、環境の削除）が要るようになったら、この表に種類を足します。
 

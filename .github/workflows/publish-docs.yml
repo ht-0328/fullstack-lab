@@ -1,20 +1,53 @@
-name: 文書のサイトの更新
+name: 文書のサイト
 
-# main が変わったら、公開用のリポジトリ fullstack-lab-docs のワークフローを起動する。
-# fullstack-lab-docs が、docs/ の複製、IF の文書の生成、サイトの公開を行う（docs/design/shared/docs-site.md）。
+# 文書のサイトのソース（docs/ の複製と、OpenAPI の仕様から生成した IF の文書）を作り、リンク切れが無いことを確かめる。
+# main への push では、作ったソースで、公開用のリポジトリ fullstack-lab-docs の main を上書きする。
+# fullstack-lab-docs のワークフローが、その push で GitHub Pages に公開する（docs/design/shared/docs-site.md）。
 on:
+  pull_request:
   push:
     branches: [main]
 
-permissions: {}
+permissions:
+  contents: read
+
+# main の実行は 1 つずつ進める（fullstack-lab-docs への push が前後しないように）
+concurrency:
+  group: docs-site-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  dispatch:
-    name: fullstack-lab-docs のワークフローを起動
+  docs-site:
+    name: 文書のサイトのソースを作って確かめる
     runs-on: ubuntu-latest
     steps:
-      - name: 起動
-        env:
-          # fullstack-lab-docs の Actions への書き込みだけを許可したトークン
-          GH_TOKEN: ${{ secrets.DOCS_PUBLISH_TOKEN }}
-        run: gh workflow run publish.yml --repo ht-0328/fullstack-lab-docs --ref main
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: サイトのソースを作る（docs/ の複製、IF の文書の生成、ナビゲーション）
+        run: ./scripts/build-docs-site.sh "$RUNNER_TEMP/docs-site"
+      - name: ビルドして、リンク切れが無いことを確かめる
+        run: ./scripts/check-docs-site.sh "$RUNNER_TEMP/docs-site"
+      - name: fullstack-lab-docs を取得
+        if: github.event_name == 'push'
+        uses: actions/checkout@v7
+        with:
+          repository: ht-0328/fullstack-lab-docs
+          # fullstack-lab-docs の Contents と Workflows への書き込みだけを許可したトークン
+          token: ${{ secrets.DOCS_PUBLISH_TOKEN }}
+          path: fullstack-lab-docs
+      - name: fullstack-lab-docs の main を、作ったソースで上書きする
+        if: github.event_name == 'push'
+        run: |
+          # .git 以外をすべて入れ替える。ビルドした HTML（site/）は渡さない
+          rsync -a --delete --exclude .git --exclude site "$RUNNER_TEMP/docs-site/" fullstack-lab-docs/
+          cd fullstack-lab-docs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "差分はありません。"
+            exit 0
+          fi
+          git commit -m "docs: fullstack-lab の ${GITHUB_SHA::7} に合わせる"
+          git push

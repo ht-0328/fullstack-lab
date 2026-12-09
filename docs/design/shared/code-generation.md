@@ -21,7 +21,7 @@ DTO は、API でやり取りするデータの型を表すクラスである。
 - クライアントは、提供側のリポジトリが生成して publish する（[仮定 10](../../architecture/README.md#仮定)）。publish と取得の仕組みは、[生成クライアントの publish と取得](client-distribution.md) にある
 - 画面は、型だけを生成する。BFF を呼ぶ処理は、`openapi-fetch`（型付きの薄いクライアント）と手書きのコードで行う（[仮定 11](../../architecture/README.md#仮定)）
 - 画面が型だけを生成する理由は、[ADR-0001](../../adr/ADR-0001-nuxt-generates-types-only.md) にある
-- IF の文書は、集約リポジトリでは生成しない。fullstack-lab-docs のワークフローが生成する（[文書のサイト](docs-site.md)）
+- IF の文書は、`./scripts/generate.sh` では生成しない。集約リポジトリのワークフローが生成し、fullstack-lab-docs に置く（[文書のサイト](docs-site.md)）
 
 ## 生成し直すコマンド
 

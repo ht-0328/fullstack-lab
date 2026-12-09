@@ -1,0 +1,23 @@
+# {{appName}}
+
+{{#appDescription}}{{{.}}}
+
+{{/appDescription}}
+- バージョン: {{appVersion}}
+- 仕様: [`{{specPath}}`]({{{specUrl}}})
+- 接続先: `{{{basePath}}}`
+- この文書は、仕様から GitHub Actions が生成したものである。手では直さない
+
+## エンドポイント
+
+| エンドポイント | 機能 |
+|---|---|
+{{#apiInfo}}{{#apis}}{{#operations}}{{#operation}}| [`{{httpMethod}} {{path}}`](Apis/{{classname}}.md#{{operationId}}) | {{{summary}}} |
+{{/operation}}{{/operations}}{{/apis}}{{/apiInfo}}
+
+## モデル
+
+リクエストとレスポンスの本文の定義。
+
+{{#models}}{{#model}}- [{{{classname}}}](Models/{{{classFilename}}}.md){{#description}}: {{{.}}}{{/description}}
+{{/model}}{{/models}}

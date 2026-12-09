@@ -1,0 +1,32 @@
+# 文書のサイトの設定。docs/ の Markdown を、Zensical で HTML にする。
+# 元は fullstack-lab の docs-site/zensical.toml。fullstack-lab-docs の側では直さない。
+[project]
+site_name = "fullstack-lab の文書"
+site_url = "https://ht-0328.github.io/fullstack-lab-docs/"
+repo_url = "https://github.com/ht-0328/fullstack-lab"
+docs_dir = "docs"
+site_dir = "site"
+# nav:begin（fullstack-lab の docs-site/nav.py が、docs/ のフォルダから作る）
+nav = []
+# nav:end
+
+[project.theme]
+language = "ja"
+# フォルダの README.md を、そのフォルダのトップページにする
+features = ["navigation.indexes"]
+
+# mermaid のコードブロックを、図として表示する
+[project.markdown_extensions]
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+
+[project.markdown_extensions.tables]
+
+[project.markdown_extensions.toc]
+permalink = true
+
+# 見出しの id を GitHub と同じ形式にする（日本語を残す）。文書の中の「#見出し」のリンクを、そのまま使うため
+[project.markdown_extensions.toc.slugify]
+object = "pymdownx.slugs.slugify"
+kwds = { case = "lower" }

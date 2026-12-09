@@ -66,7 +66,7 @@ description: >-
 
 | 変わるもの | 書く場所 |
 |---|---|
-| 契約（`openapi/*.yaml`）のエンドポイント | IF（項目、ステータスコードと条件）は、仕様の `description` に書く。IF の文書は、fullstack-lab-docs のワークフローが仕様から生成する（[文書のサイト](../../../docs/design/shared/docs-site.md)）。そのエンドポイントの文書には、処理内容だけを書き、IF は書き写さない。互換か非互換か、バージョンの上げ方は `shared/contract-versioning.md` の決まりに従い、呼び出し側の追従の順序は issue の「やること」に書く |
+| 契約（`openapi/*.yaml`）のエンドポイント | IF（項目、ステータスコードと条件）は、仕様の `description` に書く。IF の文書は、集約リポジトリのワークフローが仕様から生成する（[文書のサイト](../../../docs/design/shared/docs-site.md)）。そのエンドポイントの文書には、処理内容だけを書き、IF は書き写さない。互換か非互換か、バージョンの上げ方は `shared/contract-versioning.md` の決まりに従い、呼び出し側の追従の順序は issue の「やること」に書く |
 | 認可の操作（`task:xxx`） | `authz/action-permissions.md` と `authz/settings.md`、BFF の側は `web/authz-decision-call.md` と、その操作を問い合わせるエンドポイントの文書 |
 | 画面 | `web/screen-*.md`。画面 1 つにつき 1 本 |
 | 入口、前段、Compose、スモークテスト、生成と配布 | `shared/` の該当する文書 |
