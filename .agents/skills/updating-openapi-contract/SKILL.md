@@ -44,4 +44,4 @@ description: >-
 IF の文書は、仕様から生成します（`./scripts/generate.sh` が、コードのあとに `docs/reference/` へ生成する）。手では直しません。
 
 - 仕様を変えるときは、足した・変えたエンドポイント、パラメータ、項目、レスポンスに、日本語の `description`（エンドポイントは `summary` も）を書きます。レスポンスの `description` には、そのステータスコードを返す条件を書きます。空のままだと、生成した文書の「説明」の列が空になります。
-- 領域のリポジトリの PR をマージしたあと、集約リポジトリで `./scripts/generate.sh` を実行し、参照先のコミットを進める PR に、生成し直した `docs/reference/` を含めます。
+- 領域のリポジトリの PR をマージしたあと、集約リポジトリで `./scripts/generate.sh` を実行し、参照先のコミットを進める PR に、生成し直した `docs/reference/` を含めます。生成し忘れは、集約リポジトリの CI が `./scripts/check-reference-docs.sh` で検出します。

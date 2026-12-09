@@ -29,7 +29,8 @@
 | 文書 | 内容 |
 |---|---|
 | [契約からのコード生成](code-generation.md) | 契約からの生成物と、その出力先 |
-| [生成コードの検査（`check-generated`）](check-generated.md) | 生成し忘れと手直しを検出する検査 |
+| [生成コードの検査（`check-generated`）](check-generated.md) | 生成コードの生成し忘れと手直しを検出する検査 |
+| [IF の文書の検査（`scripts/check-reference-docs.sh`）](reference-docs-check.md) | IF の文書の生成し忘れと手直しを検出する検査 |
 | [生成クライアントの publish と取得](client-distribution.md) | クライアントの publish 先と、BFF からの取得 |
 | [契約のバージョンと変更の順序](contract-versioning.md) | 契約の変更で上げるバージョンと、リポジトリを進める順序 |
 | [Swagger UI](swagger-ui.md) | 契約をブラウザで表示する設定 |

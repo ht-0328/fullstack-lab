@@ -159,6 +159,7 @@ JDK、Node.js、Gradle は要りません。ビルド、生成、テスト、pub
 | `./scripts/smoke-test.sh` | スモークテスト | curl で Nginx にリクエストし、主要な経路が動くこと（ログイン、認可、タスクの操作、会員登録、ログアウト） |
 | `./scripts/api-test.sh` | API テスト | API、認可 API、認証 API が、仕様どおりの応答を返すこと |
 | `./scripts/e2e-test.sh` | E2E テスト | ブラウザで画面を操作し、ログインからタスクの操作までが動くこと |
+| `./scripts/check-reference-docs.sh` | IF の文書の検査 | `docs/reference/` が、仕様から生成し直したものと一致すること |
 | `python3 scripts/doc-lint.py` | 文書の形式の検査 | `docs/` の文書の形式（先頭の表、リンク、段落の文数、用語） |
 
 - **前提**: スモークテスト、API テスト、E2E テストは、起動中の環境に対して実行します。単体テストは、先に `./scripts/publish-clients.sh` を実行しておきます。
@@ -214,6 +215,7 @@ IdP は、ログインを受け付けて、トークンを発行するサービ�
 - 生成したコードは git に入れます。手では直しません（[ADR-0003](docs/adr/ADR-0003-commit-generated-code.md)）。
 - 仕様を直したら、`./scripts/generate.sh` で生成し直します。生成したコードも、同じコミットに含めます。
 - 生成し忘れと手での修正は、`./scripts/unit-test.sh` が見つけます。
+- IF の文書（`docs/reference/`）の生成し忘れと手での修正は、`./scripts/check-reference-docs.sh` が見つけます。
 - 変更の手順は、各リポジトリの README にあります。詳細は [docs/architecture/ の「契約（OpenAPI）とリポジトリの分割」](docs/architecture/README.md#契約openapiとリポジトリの分割) にあります。
 
 | 仕様 | 呼ばれる側 | 呼ぶ側 |

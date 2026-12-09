@@ -20,6 +20,8 @@ jobs:
         run: |
           cp .env.example .env
           echo "127.0.0.1 admin.localhost" | sudo tee -a /etc/hosts
+      - name: IF の文書（docs/reference/）が仕様と一致することを確かめる
+        run: ./scripts/check-reference-docs.sh
       - name: クライアントを生成してローカルの Maven リポジトリ（Reposilite）へ publish
         run: ./scripts/publish-clients.sh
       - name: 起動（全サービスのヘルスチェックを待つ）

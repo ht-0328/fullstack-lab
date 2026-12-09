@@ -55,6 +55,7 @@ AI は 1 回動くたびに、会話の履歴を最初からすべて読み直�
 
 ```bash
 ./scripts/generate.sh                 # 契約（openapi/*.yaml）を変えたとき（生成し直し、生成物も同じコミットに含める）
+./scripts/check-reference-docs.sh     # 契約を変えたとき、サブモジュールの参照を進めたとき（docs/reference/ が契約と一致すること）
 ./scripts/publish-clients.sh          # api / authz / auth の契約を変えたとき（新しいバージョンを publish）
 docker compose up -d --build --wait   # 起動
 ./scripts/unit-test.sh                # 単体テストと型チェック
