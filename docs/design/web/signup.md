@@ -2,7 +2,7 @@
 
 この文書は、BFF のエンドポイント `POST /bff/signup`（会員登録）の処理内容を説明する。BFF は、認証 API を呼んで、一般利用者のアカウントを登録する。
 
-- IF: [`POST /bff/signup`](../../reference/bff/Apis/SignupApi.md#post-bffsignup)
+- IF: [`POST /bff/signup`](https://ht-0328.github.io/fullstack-lab-docs/reference/bff/Apis/SignupApi/#post-bffsignup)
 - 処理の流れの図: [全体像の「会員登録」](README.md#会員登録)
 - BFF 全体の設計: [BFF と画面の全体像](README.md)
 

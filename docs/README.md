@@ -11,6 +11,8 @@ docs/ は、開発者と AI エージェントが読む文書の置き場です�
 
 人向けの図解（HTML）は、別リポジトリの [fullstack-lab-architecture-notes](../references/architecture-notes/README.md) にあり、ここの文書を元に描き直したものです。食い違ったら、ここの文書に合わせて図解を直します。
 
+docs/ の文書は、[文書のサイト](https://ht-0328.github.io/fullstack-lab-docs/) でも読めます。サイトは、このリポジトリの main が変わるたびに、GitHub Actions が docs/ から作り、公開用のリポジトリ fullstack-lab-docs から公開します（設計の文書 [文書のサイト](design/shared/docs-site.md)）。
+
 ## 種類と置き場所
 
 次の表は、文書の種類ごとに、どの問いに答える文書をどのフォルダに置き、どう更新するかを示します。新しく文書を書くときは、まずどの行に当たるかを決めます。
@@ -22,7 +24,7 @@ docs/ は、開発者と AI エージェントが読む文書の置き場です�
 | [adr/](adr/README.md) | なぜその方針にしたか | 方針 1 件につき ADR（Architecture Decision Record。方針とその理由の記録）1 本（`ADR-NNNN-<slug>.md`）。索引と [テンプレート](adr/TEMPLATE.md) | 状態を「採用」→「廃止」と進める。決定の中身は変えず（読みやすさの修正と、「判定に迷うときの扱い」の節で認める追記と修正は可）、覆すときは新しい ADR で置き換える |
 | [roadmap/](roadmap/README.md) | いつ何をやり、いくらかかるか | フェーズと状態、着手前に決めること、AWS 化で決める構成、費用の見込み。節もこの順に並べる | フェーズの状態と費用を更新する |
 | [review/](review/README.md) | この文書は決まりどおりに書けているか。設計どおりに実装されているか | 評価エージェント（Claude Code のエージェント [doc-review](../.claude/agents/doc-review.md) と [design-review](../.claude/agents/design-review.md)）の結果。文書 1 本につき 1 ファイル。設計の文書だけは、設計の文書のフォルダ 1 つにつき 1 ファイル | 評価を回すたびに記録を更新する。何を足し、何を書き換えるかは [review/ の「記録の形」](review/README.md#記録の形) にある |
-| `reference/` | API の IF（インターフェース。リクエストとレスポンスの形式）はどうなっているか | OpenAPI の仕様から生成した IF の文書。API ごとのフォルダ（[api](reference/api/README.md)、[authz](reference/authz/README.md)、[auth](reference/auth/README.md)、[bff](reference/bff/README.md)）に、エンドポイントの一覧、エンドポイントごとのリクエストとレスポンス、本文の項目を置く | 手では直さない。仕様を変えたら `./scripts/generate.sh` で生成し直し、サブモジュールの参照を進める PR に含める。説明が足りなければ、仕様の `description` に書き足す。書き方と形式の決まり、`doc-review`、`scripts/doc-lint.py` の対象にしない |
+| [fullstack-lab-docs](https://github.com/ht-0328/fullstack-lab-docs) の `docs/reference/` | API の IF（インターフェース。リクエストとレスポンスの形式）はどうなっているか | OpenAPI の仕様から生成した IF の文書。API ごとのフォルダ（[api](https://ht-0328.github.io/fullstack-lab-docs/reference/api/)、[authz](https://ht-0328.github.io/fullstack-lab-docs/reference/authz/)、[auth](https://ht-0328.github.io/fullstack-lab-docs/reference/auth/)、[bff](https://ht-0328.github.io/fullstack-lab-docs/reference/bff/)）に、エンドポイントの一覧、エンドポイントごとのリクエストとレスポンス、本文の項目を置く。このリポジトリの docs/ には置かない | 手では直さない。このリポジトリの GitHub Actions が、仕様から生成して fullstack-lab-docs に置く（[文書のサイト](design/shared/docs-site.md)）。説明が足りなければ、仕様の `description` に書き足す。書き方と形式の決まり、`doc-review`、`scripts/doc-lint.py` の対象にしない |
 
 文書の種類は、この表のものだけです。人が環境を操作するための運用手順書（起動、デプロイ、環境の削除）が要るようになったら、この表に種類を足します。
 
@@ -130,7 +132,8 @@ AI に任せるときのスキルとエージェントの一覧は [AGENTS.md �
 | F-3 | 索引 | 索引にはテンプレートが無いので、[ADR の索引](adr/README.md) は、導入、流れ（あれば）、索引の表のリード、索引の表、状態の説明の順に置く。[design/ の README](design/README.md) は、導入、文書の単位と書き方、変更するときの流れ、フォルダごとの全体像、関連の順に置く。状態の列は「採用」「廃止」などの状態の語だけでよい |
 | F-3 | 採用したあとの ADR | 適用対象が増えたら、「適用対象」か「対象外」に追加分と当てはめ始めた日を書き、「状況」の末尾に「〜（設計の文書へのリンク）にも、この決定を当てはめる。」の形の注記を 1 文足す。決定が仮定に頼ると分かったら、「状況」の表の仮定の行（削っていれば表に足す）に番号を書き、「結果と影響」に「仮定 N が崩れたら見直す」を足す。この 2 つの追記と、読みやすさの修正、テンプレートの新しい形に揃える修正（F-3 の「テンプレート」の行）、リンク切れの修正（F-5）のほかは、既にある文を書き直さない（前の方式を覆した ADR は、リンク先の設計の文書が後で直っても書き直さない）。廃止した ADR は、この 2 つの追記もせず、リンク先が後で変わった食い違いも直さない |
 | F-3 | ADR の「影響する対象」 | 人で書く。「提供側」のような立場は「提供側のリポジトリの開発者」のように人に直す |
-| F-4 | 契約の抜粋 | 設計の文書には、リクエストとレスポンスの項目を契約から書き写さず、契約から生成した IF の文書（[reference/](reference/api/README.md)）へリンクする。設定の抜粋は、その文書が説明する部分だけでよい |
+| F-4 | 契約の抜粋 | 設計の文書には、リクエストとレスポンスの項目を契約から書き写さず、契約から生成した [IF の文書](https://ht-0328.github.io/fullstack-lab-docs/reference/) へリンクする。設定の抜粋は、その文書が説明する部分だけでよい |
+| F-5 | IF の文書へのリンク | IF の文書と Swagger UI（OpenAPI の仕様をブラウザで読める画面）は、文書のサイト（fullstack-lab-docs）にある。相対リンクではなく、サイトの URL でリンクする |
 | F-5 | リンクの回数と相手 | 同じ文書を名前で指すときは、文書の中での初出をリンクにすれば足りる。表のセルにバッククォートで書いたスキルとエージェントの名前は、表のリードで [AGENTS.md の表](../AGENTS.md#設計の文書から実装する) へリンクすれば足りる。設計の文書から廃止した ADR へはリンクせず、置き換えた ADR へリンクする |
 | F-5 | 設計の文書のリンク | 設計の文書は、導入で全体像（そのフォルダの `README.md`）へリンクすれば、「architecture か索引へ 1 つ」を満たす |
 | F-5 | 表示文言 | 表示文言は、見出し名を意味が変わらない範囲で縮めてよく、見出し名の前にリンク先の文書の呼び名を、後に表の行の番号を添えてもよい（例: 「構成の仮定」「仮定 11」）。本文の語にそのままリンクを付けてもよい。ファイルをパスで示す表のセル（例: [review/ の「合格までの回数の実績」](review/README.md#合格までの回数の実績) の「文書」の列、評価の記録の先頭の表の「対象」の行）ではパスでよい |

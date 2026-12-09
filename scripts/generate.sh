@@ -33,13 +33,9 @@ docker run --rm -u "$(id -u):$(id -g)" \
   -v "$NPM_CACHE:/cache" -v "$PWD/web:/w" -w /w/frontend \
   node:24-alpine sh -c "npm ci --no-audit --no-fund --silent && npm run generate:bff --silent"
 
-# 仕様から、IF の文書（docs/reference/）を生成する。
-./scripts/generate-reference-docs.sh
-
 echo
 echo "生成物の差分（あれば仕様の変更と同じコミットに含める）:"
 for repo in api authz auth web; do
   [[ -e "$repo/.git" ]] || continue
   git -C "$repo" status --short | grep -E 'generated|bff\.d\.ts' | sed "s|^|[$repo] |" || true
 done
-git status --short docs/reference | sed "s|^|[fullstack-lab] |" || true

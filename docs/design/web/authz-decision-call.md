@@ -3,7 +3,7 @@
 この文書は、BFF が、操作の可否を認可 API に問い合わせる処理を説明する。
 
 - BFF は、認可 API の `POST /authz/v1/decisions` に、主体、操作、対象を渡して、可否を受け取る（[仮定 4](../../architecture/README.md#仮定)）
-- 認可 API の IF: [`POST /authz/v1/decisions`](../../reference/authz/Apis/DecisionsApi.md#post-authzv1decisions)
+- 認可 API の IF: [`POST /authz/v1/decisions`](https://ht-0328.github.io/fullstack-lab-docs/reference/authz/Apis/DecisionsApi/#post-authzv1decisions)
 - 判定のルールは、認可 API が持つ。BFF は、結果に従うだけである
 - 処理の流れの図: 誰が誰をどの順に呼ぶかは、[全体像の「共通の流れ」](README.md#共通の流れ) にある
 - BFF 全体の設計: [BFF と画面の全体像](README.md)

@@ -2,7 +2,7 @@
 
 この文書は、BFF のエンドポイント `GET /bff/tasks/{id}`（タスクの詳細取得）の処理内容を説明する。BFF は、タスクに、期限日の補足情報と `canComplete` を追加して返す。
 
-- IF: [`GET /bff/tasks/{id}`](../../reference/bff/Apis/TasksApi.md#get-bfftasksid)
+- IF: [`GET /bff/tasks/{id}`](https://ht-0328.github.io/fullstack-lab-docs/reference/bff/Apis/TasksApi/#get-bfftasksid)
 - 処理の流れの図: [全体像の「タスクの詳細取得」](README.md#タスクの詳細取得)
 - 認可 API に渡す値: [認可 API への問い合わせ](authz-decision-call.md)
 - BFF 全体の設計: [BFF と画面の全体像](README.md)

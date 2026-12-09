@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>fullstack-lab の OpenAPI の仕様（Swagger UI）</title>
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.33.2/swagger-ui.css">
+</head>
+<body>
+  <div id="swagger-ui"></div>
+  <script src="https://unpkg.com/swagger-ui-dist@5.33.2/swagger-ui-bundle.js"></script>
+  <script src="https://unpkg.com/swagger-ui-dist@5.33.2/swagger-ui-standalone-preset.js"></script>
+  <script>
+    // 4 つの仕様を、右上の一覧で切り替えて読む。このサイトには API が無いので、Try it out は出さない
+    window.ui = SwaggerUIBundle({
+      urls: [
+        { url: "specs/bff.yaml", name: "BFF" },
+        { url: "specs/api.yaml", name: "API" },
+        { url: "specs/authz.yaml", name: "認可 API" },
+        { url: "specs/auth.yaml", name: "認証 API" },
+      ],
+      "urls.primaryName": "BFF",
+      dom_id: "#swagger-ui",
+      presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
+      layout: "StandaloneLayout",
+      supportedSubmitMethods: [],
+    });
+  </script>
+</body>
+</html>

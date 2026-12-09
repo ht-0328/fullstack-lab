@@ -2,7 +2,7 @@
 
 この文書は、BFF のエンドポイント `PUT /bff/me/password`（パスワードの変更）の処理内容を説明する。BFF は、認証 API を呼んで、ログイン中の利用者のパスワードを変更する。
 
-- IF: [`PUT /bff/me/password`](../../reference/bff/Apis/MeApi.md#put-bffmepassword)
+- IF: [`PUT /bff/me/password`](https://ht-0328.github.io/fullstack-lab-docs/reference/bff/Apis/MeApi/#put-bffmepassword)
 - 処理の流れの図: [全体像の「パスワードの変更」](README.md#パスワードの変更)
 - 認可 API に渡す値: [認可 API への問い合わせ](authz-decision-call.md)
 - BFF 全体の設計: [BFF と画面の全体像](README.md)

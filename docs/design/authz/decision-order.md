@@ -4,7 +4,7 @@
 
 ## 利用者の種別ごとの判定の方法
 
-- 判定には、リクエストの `subject`、`action`、`resource` を使う（[仮定 4](../../architecture/README.md#仮定)）。項目の定義は、IF の文書の [DecisionRequest](../../reference/authz/Models/DecisionRequest.md) にある
+- 判定には、リクエストの `subject`、`action`、`resource` を使う（[仮定 4](../../architecture/README.md#仮定)）。項目の定義は、IF の文書の [DecisionRequest](https://ht-0328.github.io/fullstack-lab-docs/reference/authz/Models/DecisionRequest/) にある
 - 利用者の種別（`subject.userType`）で、判定の方法を分ける（[仮定 5、6](../../architecture/README.md#仮定)）
   - 社員: ロールで判定する
   - 一般利用者: 対象の所有者かどうかで判定する

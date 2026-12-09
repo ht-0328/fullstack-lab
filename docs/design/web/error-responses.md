@@ -2,7 +2,7 @@
 
 この文書は、BFF のエラーレスポンスの形式と、仕様に書いていない動作（`detail` の文言、ログ、API と認証 API のエラーの変換）、入力の検証を説明する。
 
-- ステータスコードと、それを返す条件: [BFF の IF の文書](../../reference/bff/README.md) の各エンドポイントの「レスポンス」にある
+- ステータスコードと、それを返す条件: [BFF の IF の文書](https://ht-0328.github.io/fullstack-lab-docs/reference/bff/) の各エンドポイントの「レスポンス」にある
 - エンドポイントごとの処理内容: [BFF のエンドポイントの処理内容](endpoints.md)
 - BFF 全体の設計: [BFF と画面の全体像](README.md)
 

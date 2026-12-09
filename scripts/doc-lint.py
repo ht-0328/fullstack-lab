@@ -11,7 +11,7 @@
   W-6  1 段落が 4 文まで（箇条書き、引用、コードブロックは除く）。表のセルも 1 段落として数える。括弧の中は 2 文まで
   W-9  architecture/ の「用語」で決めた言い換え（本文で「版」と書かない）
 
-1 件でも見つかれば終了コード 1 を返す。評価の記録（docs/review/docs-*.md）、ADR のテンプレート（TEMPLATE.md）、仕様から生成した文書（docs/reference/）は対象外。
+1 件でも見つかれば終了コード 1 を返す。評価の記録（docs/review/docs-*.md）、ADR のテンプレート（TEMPLATE.md）は対象外。
 """
 import glob
 import os
@@ -49,11 +49,8 @@ def targets() -> list:
     if len(sys.argv) > 1:
         return [os.path.normpath(p) for p in sys.argv[1:]]
     files = glob.glob(os.path.join(ROOT, "docs", "**", "*.md"), recursive=True)
-    # docs/reference/ は OpenAPI の仕様から生成した文書なので、対象にしない（直すのは仕様の側）
-    generated = os.path.join(ROOT, "docs", "reference") + os.sep
     return sorted(f for f in files
-                  if not os.path.basename(f).startswith("docs-") and os.path.basename(f) != "TEMPLATE.md"
-                  and not f.startswith(generated))
+                  if not os.path.basename(f).startswith("docs-") and os.path.basename(f) != "TEMPLATE.md")
 
 
 def check(path: str) -> list:

@@ -7,7 +7,7 @@
 - 判定の方法: 社員はロールで、一般利用者は対象の所有者かどうかで判定する（[仮定 5、6](../../architecture/README.md#仮定)）。順序は [判定の順序](decision-order.md) に、許可する操作の一覧を置く設定ファイルは [認可 API の設定](settings.md) にある
 - DB と他のサービス: 使わない。認可 API は、判定の結果を返すだけである
 - 稼働の確認: Spring Boot Actuator の `health`。公開の範囲は、[認可 API の設定](settings.md) にある
-- IF（エンドポイント、リクエスト、レスポンス、ステータスコードと条件）: [認可 API の IF の文書](../../reference/authz/README.md) にある。契約（仕様）の [authz.yaml](../../../authz/openapi/authz.yaml) から生成した文書で、このフォルダの文書には書き写さない
+- IF（エンドポイント、リクエスト、レスポンス、ステータスコードと条件）: [認可 API の IF の文書](https://ht-0328.github.io/fullstack-lab-docs/reference/authz/) にある。契約（仕様）の [authz.yaml](../../../authz/openapi/authz.yaml) から生成した文書で、このフォルダの文書には書き写さない
 - 単体テスト: `authz/src/test/` の `PolicyTest`
 - API テスト（Karate）: `authz/karate/features/decisions.feature`。`authz/compose.test.yaml` で認可 API を起動して実行する
 

@@ -2,7 +2,7 @@
 
 この文書は、認証 API のエンドポイント `GET /auth/v1/customers/{id}`（アカウントの参照）の処理内容を説明する。
 
-- IF: [`GET /auth/v1/customers/{id}`](../../reference/auth/Apis/CustomersApi.md#get-authv1customersid)
+- IF: [`GET /auth/v1/customers/{id}`](https://ht-0328.github.io/fullstack-lab-docs/reference/auth/Apis/CustomersApi/#get-authv1customersid)
 - 処理の流れの図: [全体像の「アカウントの参照」](README.md#アカウントの参照)
 - 認証 API 全体の設計: [認証 API の全体像](README.md)
 

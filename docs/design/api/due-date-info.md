@@ -2,7 +2,7 @@
 
 この文書は、API のエンドポイント `GET /api/tasks/{id}/due-date-info`（期限日の補足情報の取得）の処理内容と、その中で行う外部サービス（カレンダー API）の呼び出しを説明する。
 
-- IF: [`GET /api/tasks/{id}/due-date-info`](../../reference/api/Apis/TasksApi.md#get-apitasksiddue-date-info)
+- IF: [`GET /api/tasks/{id}/due-date-info`](https://ht-0328.github.io/fullstack-lab-docs/reference/api/Apis/TasksApi/#get-apitasksiddue-date-info)
 - 処理の流れの図: [全体像の「期限日の補足情報」](README.md#期限日の補足情報)
 - API 全体の設計: [API の全体像](README.md)
 

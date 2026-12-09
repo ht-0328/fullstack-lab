@@ -22,4 +22,4 @@
 - BFF が渡す値: 入口が付けたリクエストの ID
 - 認証 API での用途: ログの各行に `requestId` として出す。Keycloak を呼ぶリクエストにも、同じ値を `X-Request-Id` ヘッダーで渡す
 - ヘッダーが無いリクエスト: `requestId` を `-` とする
-- `X-Request-Id` は、仕様には定義していない。そのため、[認証 API の IF の文書](../../reference/auth/README.md) には出ない
+- `X-Request-Id` は、仕様には定義していない。そのため、[認証 API の IF の文書](https://ht-0328.github.io/fullstack-lab-docs/reference/auth/) には出ない
