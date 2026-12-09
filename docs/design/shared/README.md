@@ -33,7 +33,7 @@
 | [生成コードの検査（`check-generated`）](check-generated.md) | 生成コードの生成し忘れと手直しを検出する検査 |
 | [生成クライアントの publish と取得](client-distribution.md) | クライアントの publish 先と、BFF からの取得 |
 | [契約のバージョンと変更の順序](contract-versioning.md) | 契約の変更で上げるバージョンと、リポジトリを進める順序 |
-| [Swagger UI](swagger-ui.md) | 契約をブラウザで表示する設定 |
+| [Swagger UI](swagger-ui.md) | ローカル環境で、契約をブラウザで表示する設定 |
 
 ### テストと CI
 
@@ -69,7 +69,7 @@
 | PKCE | 認可コードを横取りされても使えなくする仕組み |
 | クレーム | JWT に含まれる項目 |
 | Nuxt | 画面を作るフレームワーク。サーバー側で HTML を作る描画（SSR）も行う |
-| Swagger UI | 契約をブラウザで読み、試せる画面 |
+| Swagger UI | 契約をブラウザで読む画面。ローカル環境のものは BFF の契約にあるエンドポイントを画面から実行でき、文書のサイトのものは読むだけである |
 | Maven リポジトリ | Java と Kotlin のライブラリを配布する形式の成果物リポジトリ |
 | Reposilite | Compose の中で動く Maven リポジトリ |
 | GitHub Packages | GitHub の成果物リポジトリ |
