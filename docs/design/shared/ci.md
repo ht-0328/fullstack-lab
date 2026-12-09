@@ -16,11 +16,12 @@
 |---|---|---|
 | 1 | 取得 | サブモジュールを含めてチェックアウトする |
 | 2 | 設定 | `.env.example` を `.env` にコピーし、`admin.localhost` を `127.0.0.1` に向ける |
-| 3 | クライアントの publish | `./scripts/publish-clients.sh` で、クライアントを Compose の中の Reposilite へ publish する（[生成クライアントの publish と取得](client-distribution.md)） |
-| 4 | 起動 | `docker compose up -d --build --wait` で、全サービスのヘルスチェックが通るまで待つ（[Docker Compose のサービス](compose-services.md)） |
-| 5 | スモークテスト | `./scripts/smoke-test.sh`（[スモークテスト](smoke-test.md)） |
-| 6 | API のテスト（Karate） | `./scripts/api-test.sh`（[テストを実行するスクリプト](test-scripts.md)） |
-| 7 | 画面のテスト（Playwright） | `./scripts/e2e-test.sh`（[テストを実行するスクリプト](test-scripts.md)） |
+| 3 | IF の文書の検査 | `./scripts/check-reference-docs.sh` で、`docs/reference/` が契約と一致することを確かめる（[IF の文書の検査](reference-docs-check.md)）。起動より前に置くのは、生成し忘れを早く検出するためである |
+| 4 | クライアントの publish | `./scripts/publish-clients.sh` で、クライアントを Compose の中の Reposilite へ publish する（[生成クライアントの publish と取得](client-distribution.md)） |
+| 5 | 起動 | `docker compose up -d --build --wait` で、全サービスのヘルスチェックが通るまで待つ（[Docker Compose のサービス](compose-services.md)） |
+| 6 | スモークテスト | `./scripts/smoke-test.sh`（[スモークテスト](smoke-test.md)） |
+| 7 | API のテスト（Karate） | `./scripts/api-test.sh`（[テストを実行するスクリプト](test-scripts.md)） |
+| 8 | 画面のテスト（Playwright） | `./scripts/e2e-test.sh`（[テストを実行するスクリプト](test-scripts.md)） |
 
 - どれかのステップが失敗すると、CI は Compose の状態とログを出力する
 - CI は、成功しても失敗しても、最後に Compose を停止して、ボリュームを削除する

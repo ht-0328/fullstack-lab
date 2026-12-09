@@ -39,6 +39,7 @@ DTO は、API でやり取りするデータの型を表すクラスである。
 - IF の文書は集約リポジトリにあるので、契約の変更と同じコミットには入らない
 - 開発者は、領域のリポジトリの PR をマージしたあと、集約リポジトリで `./scripts/generate.sh` を実行する。生成し直した `docs/reference/` は、サブモジュールの参照を進める PR に含める
 - IF の文書の説明は、契約の `description` と `summary` から出力される。説明を直すときは、契約を直す
+- IF の文書だけを生成し直すときは、`./scripts/generate-reference-docs.sh` を実行する。`./scripts/generate.sh` も、このスクリプトを呼び出して生成する
 
 ## 生成コードの利用範囲
 
@@ -48,4 +49,5 @@ DTO は、API でやり取りするデータの型を表すクラスである。
 
 ## 確認方法
 
-生成し忘れと手直しは、[生成コードの検査（`check-generated`）](check-generated.md) が検出する。
+- 生成コードの生成し忘れと手直しは、[生成コードの検査（`check-generated`）](check-generated.md) が検出する
+- IF の文書の生成し忘れと手直しは、[IF の文書の検査（`scripts/check-reference-docs.sh`）](reference-docs-check.md) が検出する
