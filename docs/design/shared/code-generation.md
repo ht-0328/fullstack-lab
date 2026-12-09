@@ -15,13 +15,12 @@ DTO は、API でやり取りするデータの型を表すクラスである。
 | 同じ 3 つの契約 | 利用側（BFF）が使うクライアント | OpenAPI Generator の `kotlin`（library は `jvm-spring-restclient`、Jackson 3） | 各リポジトリの `client/src/generated` |
 | `web/openapi/bff.yaml` | BFF のコントローラーのインターフェースと DTO | OpenAPI Generator の `kotlin-spring`（`interfaceOnly`） | `web/bff/src/generated` |
 | `web/openapi/bff.yaml` | 画面が使う型 | `openapi-typescript` | `web/frontend/app/types/bff.d.ts` |
-| 4 つの契約すべて | IF（インターフェース。リクエストとレスポンスの形式）の文書 | OpenAPI Generator の `markdown` | 公開用のリポジトリ fullstack-lab-docs の `docs/reference/` |
 
 - 提供側は、生成したインターフェースをコントローラーで実装する。実装が契約とずれると、コンパイルできずにビルドが失敗する
 - クライアントは、提供側のリポジトリが生成して publish する（[仮定 10](../../architecture/README.md#仮定)）。publish と取得の仕組みは、[生成クライアントの publish と取得](client-distribution.md) にある
 - 画面は、型だけを生成する。BFF を呼ぶ処理は、`openapi-fetch`（型付きの薄いクライアント）と手書きのコードで行う（[仮定 11](../../architecture/README.md#仮定)）
 - 画面が型だけを生成する理由は、[ADR-0001](../../adr/ADR-0001-nuxt-generates-types-only.md) にある
-- IF の文書は、`./scripts/generate.sh` では生成しない。集約リポジトリのワークフローが生成し、fullstack-lab-docs に置く（[文書のサイト](docs-site.md)）
+- IF（インターフェース。リクエストとレスポンスの形式）の文書は、`./scripts/generate.sh` では生成しない。集約リポジトリのワークフローが生成し、fullstack-lab-docs に置く（[文書のサイト](docs-site.md)）
 
 ## 生成し直すコマンド
 
