@@ -10,7 +10,7 @@
 - realm の定義のファイル: realm `customer` は `auth` リポジトリに、realm `staff` は集約リポジトリに置く（[仮定 14](../../architecture/README.md#仮定)）
 - 領域同士のつながり: 契約と、契約から生成して publish したクライアントだけでつながる（[仮定 10](../../architecture/README.md#仮定)）
 - テストと CI: 集約リポジトリのスクリプトと CI が、全体を起動して確かめる
-- 文書の公開: 公開用のリポジトリ fullstack-lab-docs が、設計の文書と IF の文書をサイトにする
+- 文書の公開: 公開用のリポジトリ fullstack-lab-docs が、集約リポジトリの `docs/` の文書と IF の文書をサイトにする
 
 ## 文書の一覧
 
@@ -47,7 +47,7 @@
 
 | 文書 | 内容 |
 |---|---|
-| [文書のサイト（fullstack-lab-docs）](docs-site.md) | 設計の文書と IF の文書を公開するサイトと、公開用のリポジトリ |
+| [文書のサイト（fullstack-lab-docs）](docs-site.md) | 集約リポジトリの `docs/` の文書と IF の文書を公開するサイトと、公開用のリポジトリ |
 
 ## 用語
 

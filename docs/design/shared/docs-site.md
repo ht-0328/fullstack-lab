@@ -1,22 +1,25 @@
 # 文書のサイト（fullstack-lab-docs）
 
-この文書は、設計の文書と IF の文書を、ブラウザで読めるサイトとして公開する仕組みを説明する。仕組みは、公開用のリポジトリ [fullstack-lab-docs](https://github.com/ht-0328/fullstack-lab-docs) にある。
+この文書は、集約リポジトリの `docs/` の文書と IF の文書を、ブラウザで読めるサイトとして公開する仕組みを説明する。仕組みは、公開用のリポジトリ [fullstack-lab-docs](https://github.com/ht-0328/fullstack-lab-docs) にある。
 
 - サイト: <https://ht-0328.github.io/fullstack-lab-docs/>
 - Swagger UI: <https://ht-0328.github.io/fullstack-lab-docs/swagger/>
 - 公開先: fullstack-lab-docs の GitHub Pages
-- 手で書く文書の正: 集約リポジトリの `docs/`。fullstack-lab-docs の `docs/` は GitHub Actions が作り、手では編集しない
+- 手で書く文書の正: 集約リポジトリの `docs/`。fullstack-lab-docs の `docs/` は、GitHub Actions のワークフロー（「公開のワークフロー」の節）が作り、手では編集しない
+- 集約リポジトリと分ける理由: 生成した文書を、手で書く文書と同じリポジトリに置かないためである
 - 領域をまたぐ仕組み全体の設計: [領域をまたぐ仕組みの全体像](README.md)
 
 ## リポジトリの内容
 
-| 場所 | 内容 | 元 |
+| 場所 | 内容 | 作成方法 |
 |---|---|---|
 | `docs/`（`reference/` を除く） | 設計の文書、ADR、architecture、roadmap、評価の記録 | 集約リポジトリの `docs/` の複製 |
 | `docs/reference/` | IF の文書。API ごとのフォルダ（`bff`、`api`、`authz`、`auth`）に分ける | 4 つの契約から生成する |
 | `zensical.toml` | サイトの設定 | 手で書く。`nav`（サイトのナビゲーション）だけは、スクリプトが作る |
 | `swagger/index.html` | Swagger UI のページ | 手で書く |
-| `scripts/` | `docs/` を作り直すスクリプトと、サイトをビルドするスクリプト | 手で書く |
+| `scripts/` | `docs/` を作り直すスクリプト、サイトをビルドするスクリプト、IF の文書のテンプレート | 手で書く |
+| `requirements.txt` | Zensical のバージョンの指定 | 手で書く |
+| `.github/workflows/publish.yml` | 公開のワークフロー | 手で書く |
 
 - ビルドした HTML は、コミットしない。ワークフローが、GitHub Pages に直接渡す
 - IF の文書は、集約リポジトリには置かない
@@ -27,10 +30,11 @@
 
 1. 集約リポジトリの `docs/` を複製する
 2. `docs/` の外を指す相対リンクを、GitHub の URL に書き換える
-3. 4 つの契約から、IF の文書を `docs/reference/` に生成する
+3. すべての契約から、IF の文書を `docs/reference/` に生成する
 4. `zensical.toml` の `nav` を、`docs/` のフォルダから作り直す
 
-- リンクを書き換える対象: `AGENTS.md`、スキル、サブモジュールの中のファイルへのリンク。fullstack-lab-docs には `docs/` しか無いので、書き換えないとリンクが切れる
+- リンクを書き換える対象: `docs/` の外にあるファイルへの相対リンクすべて（例: `AGENTS.md`、スキル、エージェントの定義、サブモジュールの中のファイル）。fullstack-lab-docs には `docs/` しか無いので、書き換えないとリンクが切れる
+- 書き換える先: 集約リポジトリの GitHub の URL。サブモジュールの中のファイルは、そのサブモジュールのリポジトリの URL にする
 - IF の文書の生成ツール: OpenAPI Generator の `markdown`。バージョンは、コードの生成と同じ 7.26.0 である
 - IF の文書のテンプレート: `scripts/openapi-docs-templates/`。見出しと列名を日本語にし、ステータスコードと入力の制約も出力する
 - IF の文書の説明: 契約の `description` と `summary` から出力する。説明を直すときは、契約を直す
@@ -41,33 +45,34 @@
 スクリプトは、`docs/` からサイトを次の順にビルドする。
 
 1. Zensical で、`docs/` を HTML にする
-2. Swagger UI のページと 4 つの契約のファイルを、サイトの `swagger/` に置く
+2. Swagger UI のページと、すべての契約のファイルを、サイトの `swagger/` に置く
 3. サイトの URL で書いたリンクの行き先が、ビルドしたサイトにあるかを確かめる
 
 - 相対リンクの確認: 1 で Zensical が行う。行き先のページか見出しが無いと、ビルドは失敗する
-- 3 を行う理由: Zensical が確かめるのは、相対リンクだけである。集約リポジトリの文書は、IF の文書と Swagger UI へ、サイトの URL でリンクする
+- 3 を行う理由: Zensical が確かめるのは、相対リンクだけである。集約リポジトリの文書は、IF の文書と Swagger UI へ、サイトの URL でリンクする。行き先が無いと、スクリプトは失敗する
 - 見出しの id: GitHub と同じ形式にする（日本語を残す）。集約リポジトリの文書にある、見出しへのリンクをそのまま使うためである
 - mermaid のコードブロック: 図として表示する
 - Zensical のバージョン: `requirements.txt` で固定する
-- Swagger UI: 4 つの契約を切り替えて表示する。サイトには API が無いので、画面からの実行はできない。ローカル環境の Swagger UI は、[Swagger UI](swagger-ui.md) にある
+- Swagger UI: すべての契約を切り替えて表示する。サイトには API が無いので、画面からの実行はできない。ローカル環境の Swagger UI は、[Swagger UI](swagger-ui.md) にある
 
 ## 公開のワークフロー（`.github/workflows/publish.yml`）
 
-| 起動 | 実行内容 |
+| 実行のタイミング | 実行内容 |
 |---|---|
 | fullstack-lab-docs の main への push、手動での実行 | `docs/` の作り直し、サイトのビルド、`docs/` と `nav` の差分のコミット、GitHub Pages への公開 |
 | fullstack-lab-docs の PR | `docs/` の作り直しと、サイトのビルド |
 
 - ワークフローは、集約リポジトリの main を、サブモジュールごと取得する。そのため、IF の文書は、集約リポジトリが参照しているコミットの契約から生成される
 - ビルドが失敗すると、ワークフローは、コミットも公開もしない。サイトは、前の内容のまま残る
-- 集約リポジトリの main が変わっても、ワークフローは自動では起動しない。開発者が、`gh workflow run publish.yml -R ht-0328/fullstack-lab-docs` で起動する
+- 集約リポジトリの main が変わっても、ワークフローは自動では起動しない。別のリポジトリのワークフローを起動するにはトークンが要り、集約リポジトリの secrets に登録していないためである
+- 開発者は、集約リポジトリの `docs/` か、サブモジュールの参照を main で変えたあとに、ワークフローを起動する。コマンドは、GitHub の CLI の `gh workflow run publish.yml -R ht-0328/fullstack-lab-docs` である
 
 ## 集約リポジトリの文書からのリンク
 
-- IF の文書と Swagger UI へは、サイトの URL でリンクする（例: `https://ht-0328.github.io/fullstack-lab-docs/reference/api/`）
-- `scripts/doc-lint.py` は、URL で書いたリンクの行き先を確かめない。行き先は、「サイトのビルド」の 3 が確かめる
+- IF の文書と Swagger UI へは、サイトの URL でリンクする（例: `https://ht-0328.github.io/fullstack-lab-docs/reference/api/`）。決まりは、[docs の「判定に迷うときの扱い」](../../README.md#判定に迷うときの扱い) の F-5 の行にある
+- 集約リポジトリの `scripts/doc-lint.py`（`docs/` の文書の形式を確かめるスクリプト）は、URL で書いたリンクの行き先を確かめない。行き先は、「サイトのビルド」の 3 が確かめる
 
 ## 確認方法
 
-- 開発者は、fullstack-lab-docs で `./scripts/sync.sh` と `./scripts/build-site.sh` を実行し、リンク切れが無いかを確かめる。引数は、集約リポジトリを取得したディレクトリである
+- 開発者は、fullstack-lab-docs で `./scripts/sync.sh` と `./scripts/build-site.sh` を実行し、リンク切れが無いかを確かめる。どちらのスクリプトにも、引数として、集約リポジトリを取得したディレクトリを渡す
 - fullstack-lab-docs の PR では、ワークフローが同じ 2 つのスクリプトを実行する
