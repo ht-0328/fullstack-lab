@@ -39,9 +39,9 @@ description: >-
 
 集約リポジトリで `./scripts/publish-clients.sh && docker compose up -d --build --wait && ./scripts/smoke-test.sh` が通ること。Swagger UI（`/swagger/`）で仕様が意図どおりに見えること。
 
-## 6. IF の文書（docs/reference/）
+## 6. IF の文書
 
-IF の文書は、仕様から生成します（`./scripts/generate.sh` が、コードのあとに `docs/reference/` へ生成する）。手では直しません。
+IF の文書は、公開用のリポジトリ [fullstack-lab-docs](https://github.com/ht-0328/fullstack-lab-docs) の GitHub Actions が、仕様から生成します（[文書のサイト](../../../docs/design/shared/docs-site.md)）。集約リポジトリには置かず、手では直しません。
 
 - 仕様を変えるときは、足した・変えたエンドポイント、パラメータ、項目、レスポンスに、日本語の `description`（エンドポイントは `summary` も）を書きます。レスポンスの `description` には、そのステータスコードを返す条件を書きます。空のままだと、生成した文書の「説明」の列が空になります。
-- 領域のリポジトリの PR をマージしたあと、集約リポジトリで `./scripts/generate.sh` を実行し、参照先のコミットを進める PR に、生成し直した `docs/reference/` を含めます。生成し忘れは、集約リポジトリの CI が `./scripts/check-reference-docs.sh` で検出します。
+- 集約リポジトリで参照先のコミットを進める PR をマージしたあと、`gh workflow run publish.yml -R ht-0328/fullstack-lab-docs` で、IF の文書とサイトを作り直します。

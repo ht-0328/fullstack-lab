@@ -8,7 +8,7 @@
 - データ: 認証 API 自身は保持しない。アカウントは、Keycloak のユーザーとして Keycloak が保持する
 - Keycloak の realm: `customer`。定義は `auth` リポジトリに置く（[仮定 14](../../architecture/README.md#仮定)）。内容は [Keycloak の realm `customer` の定義](keycloak-realm-customer.md) にある
 - エラー: Keycloak の失敗を、Problem Details のエラーに変換して返す（[エラーレスポンス](error-responses.md)）
-- IF（エンドポイント、リクエスト、レスポンス、ステータスコードと条件）: [認証 API の IF の文書](../../reference/auth/README.md) にある。契約（仕様）の [auth.yaml](../../../auth/openapi/auth.yaml) から生成した文書で、このフォルダの文書には書き写さない
+- IF（エンドポイント、リクエスト、レスポンス、ステータスコードと条件）: [認証 API の IF の文書](https://ht-0328.github.io/fullstack-lab-docs/reference/auth/) にある。契約（仕様）の [auth.yaml](../../../auth/openapi/auth.yaml) から生成した文書で、このフォルダの文書には書き写さない
 - 単体テスト: `auth/src/test/` の `CustomerAccountServiceTest`。Keycloak のレスポンスを `MockRestServiceServer` で再現する
 - API テスト（Karate）: `auth/karate/features/customers.feature`。`auth/compose.test.yaml` で認証 API と Keycloak を起動して実行する。Keycloak は、realm `customer` の定義を取り込む
 

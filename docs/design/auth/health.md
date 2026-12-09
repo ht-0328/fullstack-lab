@@ -2,7 +2,7 @@
 
 この文書は、認証 API が動いているかどうかを返すエンドポイント `GET /actuator/health`（稼働の確認）の処理内容と、認証 API の起動時の動作を説明する。
 
-- IF: 仕様には定義していない。そのため、[認証 API の IF の文書](../../reference/auth/README.md) には出ない
+- IF: 仕様には定義していない。そのため、[認証 API の IF の文書](https://ht-0328.github.io/fullstack-lab-docs/reference/auth/) には出ない
 - 認証 API 全体の設計: [認証 API の全体像](README.md)
 
 ## 処理内容

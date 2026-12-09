@@ -2,7 +2,7 @@
 
 この文書は、認可 API のエンドポイント `POST /authz/v1/decisions`（認可の判定）の処理内容と、呼び出し元、リクエストヘッダー、判定のログ、エラーレスポンスを説明する。
 
-- IF: [`POST /authz/v1/decisions`](../../reference/authz/Apis/DecisionsApi.md#post-authzv1decisions)
+- IF: [`POST /authz/v1/decisions`](https://ht-0328.github.io/fullstack-lab-docs/reference/authz/Apis/DecisionsApi/#post-authzv1decisions)
 - 処理の流れの図: [全体像の「認可の判定」](README.md#認可の判定)
 - 認可 API 全体の設計: [認可 API の全体像](README.md)
 

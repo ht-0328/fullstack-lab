@@ -2,7 +2,7 @@
 
 この文書は、BFF のエンドポイント `POST /bff/tasks/{id}/complete`（タスクの完了）の処理内容を説明する。BFF は、タスクを完了にして、完了後の詳細を返す。
 
-- IF: [`POST /bff/tasks/{id}/complete`](../../reference/bff/Apis/TasksApi.md#post-bfftasksidcomplete)
+- IF: [`POST /bff/tasks/{id}/complete`](https://ht-0328.github.io/fullstack-lab-docs/reference/bff/Apis/TasksApi/#post-bfftasksidcomplete)
 - 処理の流れの図: [全体像の「タスクの完了」](README.md#タスクの完了)
 - 認可 API に渡す値: [認可 API への問い合わせ](authz-decision-call.md)
 - BFF 全体の設計: [BFF と画面の全体像](README.md)

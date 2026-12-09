@@ -2,7 +2,7 @@
 
 この文書は、API のエンドポイント `POST /api/tasks/{id}/completion`（タスクの完了）の処理内容と、何回呼んでも結果が同じになる作りの理由を説明する。
 
-- IF: [`POST /api/tasks/{id}/completion`](../../reference/api/Apis/TasksApi.md#post-apitasksidcompletion)
+- IF: [`POST /api/tasks/{id}/completion`](https://ht-0328.github.io/fullstack-lab-docs/reference/api/Apis/TasksApi/#post-apitasksidcompletion)
 - 処理の流れの図: [全体像の「タスクの完了」](README.md#タスクの完了)
 - API 全体の設計: [API の全体像](README.md)
 

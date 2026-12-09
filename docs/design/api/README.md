@@ -7,7 +7,7 @@
 - DB: PostgreSQL の [`tasks` テーブル](tasks-table.md)
 - 外部サービス: カレンダー API（[仮定 9](../../architecture/README.md#仮定)）。呼び出しの設定は [期限日の補足情報](due-date-info.md) にある
 - 認証と認可: API 自身は行わない（[仮定 7](../../architecture/README.md#仮定)）。このアプリでは、BFF が済ませてから API を呼ぶ
-- IF（エンドポイント、リクエスト、レスポンス、ステータスコードと条件）: [API の IF の文書](../../reference/api/README.md) にある。契約（仕様）の [api.yaml](../../../api/openapi/api.yaml) から生成した文書で、このフォルダの文書には書き写さない
+- IF（エンドポイント、リクエスト、レスポンス、ステータスコードと条件）: [API の IF の文書](https://ht-0328.github.io/fullstack-lab-docs/reference/api/) にある。契約（仕様）の [api.yaml](../../../api/openapi/api.yaml) から生成した文書で、このフォルダの文書には書き写さない
 - API テスト（Karate）: `api/karate/features/tasks.feature`。`api/compose.test.yaml` で API、DB、WireMock を起動して実行する
 
 ## 文書の一覧

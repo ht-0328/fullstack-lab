@@ -8,7 +8,7 @@
 - 認証: BFF が、リクエストごとに JWT を検証する（[JWT の検証](jwt-verification.md)。[仮定 3](../../architecture/README.md#仮定)）。会員登録だけは、JWT を要求しない（[仮定 13](../../architecture/README.md#仮定)）
 - 認可: BFF が、操作の可否を認可 API に問い合わせる（[認可 API への問い合わせ](authz-decision-call.md)。[仮定 4](../../architecture/README.md#仮定)）
 - 呼び出し先: API、認可 API、認証 API。各リポジトリが publish したクライアントで呼ぶ（[API、認可 API、認証 API の呼び出し](upstream-clients.md)。[仮定 10](../../architecture/README.md#仮定)）
-- IF（エンドポイント、リクエスト、レスポンス、ステータスコードと条件）: [BFF の IF の文書](../../reference/bff/README.md) にある。契約（仕様）の [bff.yaml](../../../web/openapi/bff.yaml) から生成した文書で、このフォルダの文書には書き写さない
+- IF（エンドポイント、リクエスト、レスポンス、ステータスコードと条件）: [BFF の IF の文書](https://ht-0328.github.io/fullstack-lab-docs/reference/bff/) にある。契約（仕様）の [bff.yaml](../../../web/openapi/bff.yaml) から生成した文書で、このフォルダの文書には書き写さない
 - 画面の見本: [画面の一覧と遷移](screens/index.html)
 - テスト: BFF の単体テスト（`web/bff/src/test/`）と、Playwright（`web/e2e/tests/`）。Playwright は、集約リポジトリで全体を起動して実行する
 

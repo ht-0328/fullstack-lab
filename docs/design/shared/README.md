@@ -1,6 +1,6 @@
 # 領域をまたぐ仕組みの全体像
 
-この文書は、1 つの領域に収まらない仕組み（ローカル環境の入口と認証、契約、テストと CI）の設計の全体像を説明する。領域は、独立したリポジトリで作るアプリの単位である（[用語](../../architecture/README.md#用語)）。
+この文書は、1 つの領域に収まらない仕組み（ローカル環境の入口と認証、契約、テストと CI、文書の公開）の設計の全体像を説明する。領域は、独立したリポジトリで作るアプリの単位である（[用語](../../architecture/README.md#用語)）。
 
 - ローカル環境: Docker Compose で動かす。定義は、集約リポジトリにある
 - コンテナ同士のつながり: [architecture の「ローカル環境の構成図」](../../architecture/README.md#ローカル環境の構成図)
@@ -10,6 +10,7 @@
 - realm の定義のファイル: realm `customer` は `auth` リポジトリに、realm `staff` は集約リポジトリに置く（[仮定 14](../../architecture/README.md#仮定)）
 - 領域同士のつながり: 契約と、契約から生成して publish したクライアントだけでつながる（[仮定 10](../../architecture/README.md#仮定)）
 - テストと CI: 集約リポジトリのスクリプトと CI が、全体を起動して確かめる
+- 文書の公開: 公開用のリポジトリ fullstack-lab-docs が、設計の文書と IF の文書をサイトにする
 
 ## 文書の一覧
 
@@ -30,7 +31,6 @@
 |---|---|
 | [契約からのコード生成](code-generation.md) | 契約からの生成物と、その出力先 |
 | [生成コードの検査（`check-generated`）](check-generated.md) | 生成コードの生成し忘れと手直しを検出する検査 |
-| [IF の文書の検査（`scripts/check-reference-docs.sh`）](reference-docs-check.md) | IF の文書の生成し忘れと手直しを検出する検査 |
 | [生成クライアントの publish と取得](client-distribution.md) | クライアントの publish 先と、BFF からの取得 |
 | [契約のバージョンと変更の順序](contract-versioning.md) | 契約の変更で上げるバージョンと、リポジトリを進める順序 |
 | [Swagger UI](swagger-ui.md) | 契約をブラウザで表示する設定 |
@@ -42,6 +42,12 @@
 | [スモークテスト（`scripts/smoke-test.sh`）](smoke-test.md) | スモークテストの確認内容 |
 | [テストを実行するスクリプト](test-scripts.md) | 単体テスト、Karate、Playwright を実行するスクリプト |
 | [集約リポジトリの CI](ci.md) | 集約リポジトリの CI の実行内容 |
+
+### 文書の公開
+
+| 文書 | 内容 |
+|---|---|
+| [文書のサイト（fullstack-lab-docs）](docs-site.md) | 設計の文書と IF の文書を公開するサイトと、公開用のリポジトリ |
 
 ## 用語
 
@@ -71,6 +77,8 @@
 | Gradle | Java と Kotlin のビルドツール |
 | build secret | Docker のビルドの間だけ渡し、イメージに残さない値 |
 | IF | インターフェース。API のリクエストとレスポンスの形式 |
+| GitHub Pages | GitHub が、リポジトリから静的なサイトを配信する機能 |
+| Zensical | Markdown の文書から、静的なサイトを作るツール |
 | DTO | API でやり取りするデータの型を表すクラス |
 | OpenAPI Generator | 契約から Kotlin のインターフェース、DTO、クライアントを生成するツール |
 | `openapi-typescript` | 契約から TypeScript の型を生成するツール |
@@ -131,7 +139,7 @@ sequenceDiagram
   P->>M: CI がクライアントを publish する
   D->>U: PR（クライアントのバージョンを上げて実装）
   U->>M: CI が新しいバージョンのクライアントを取得する
-  D->>A: PR（サブモジュールの参照を進め、IF の文書を生成し直す）
+  D->>A: PR（サブモジュールの参照を進める）
 ```
 
 バージョンと各段階の変更箇所は [契約のバージョンと変更の順序](contract-versioning.md) に、publish と取得の仕組みは [生成クライアントの publish と取得](client-distribution.md) にある。

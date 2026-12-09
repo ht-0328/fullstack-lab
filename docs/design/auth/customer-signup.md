@@ -2,7 +2,7 @@
 
 この文書は、認証 API のエンドポイント `POST /auth/v1/customers`（アカウントの登録）の処理内容と、その中で行う Admin API の呼び出しを説明する。
 
-- IF: [`POST /auth/v1/customers`](../../reference/auth/Apis/CustomersApi.md#post-authv1customers)
+- IF: [`POST /auth/v1/customers`](https://ht-0328.github.io/fullstack-lab-docs/reference/auth/Apis/CustomersApi/#post-authv1customers)
 - 処理の流れの図: [全体像の「アカウントの登録」](README.md#アカウントの登録)
 - 認証 API 全体の設計: [認証 API の全体像](README.md)
 

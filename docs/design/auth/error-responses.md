@@ -2,7 +2,7 @@
 
 この文書は、認証 API のエラーレスポンスの形式と、共通のエラー、`detail` の文言、ログを説明する。
 
-- ステータスコードと、それを返す条件: [認証 API の IF の文書](../../reference/auth/Apis/CustomersApi.md) の各エンドポイントの「レスポンス」にある
+- ステータスコードと、それを返す条件: [認証 API の IF の文書](https://ht-0328.github.io/fullstack-lab-docs/reference/auth/Apis/CustomersApi/) の各エンドポイントの「レスポンス」にある
 - 認証 API 全体の設計: [認証 API の全体像](README.md)
 
 ## 形式

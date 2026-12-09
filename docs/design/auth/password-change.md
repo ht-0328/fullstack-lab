@@ -2,7 +2,7 @@
 
 この文書は、認証 API のエンドポイント `PUT /auth/v1/customers/{id}/password`（パスワードの変更）の処理内容と、現在のパスワードの確認を説明する。
 
-- IF: [`PUT /auth/v1/customers/{id}/password`](../../reference/auth/Apis/CustomersApi.md#put-authv1customersidpassword)
+- IF: [`PUT /auth/v1/customers/{id}/password`](https://ht-0328.github.io/fullstack-lab-docs/reference/auth/Apis/CustomersApi/#put-authv1customersidpassword)
 - 処理の流れの図: [全体像の「パスワードの変更」](README.md#パスワードの変更)
 - 認証 API 全体の設計: [認証 API の全体像](README.md)
 

@@ -15,7 +15,7 @@ API 全体の設計は、[API の全体像](README.md) にある。
 
 ## リクエストヘッダー
 
-ヘッダーの定義は、[API の IF の文書](../../reference/api/Apis/TasksApi.md#post-apitasks) にある。次の表は、このアプリで BFF が渡す値と、API での用途である。
+ヘッダーの定義は、[API の IF の文書](https://ht-0328.github.io/fullstack-lab-docs/reference/api/Apis/TasksApi/#post-apitasks) にある。次の表は、このアプリで BFF が渡す値と、API での用途である。
 
 | ヘッダー | BFF が渡す値 | API での用途 |
 |---|---|---|

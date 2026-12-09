@@ -38,9 +38,10 @@
 |---|---|---|
 | 提供側 | `api`、`authz`、`auth` | 契約の `info.version` と `gradle.properties` の `version`、生成コード、実装 |
 | 利用側 | `web` | `web/bff/gradle.properties` のクライアントのバージョン、実装 |
-| 集約リポジトリ | fullstack-lab | サブモジュールの参照、生成し直した IF の文書（`docs/reference/`。[契約からのコード生成](code-generation.md) の「IF の文書の生成」） |
+| 集約リポジトリ | fullstack-lab | サブモジュールの参照 |
 
 - BFF の契約 `web/openapi/bff.yaml` だけを変更するときは、提供側と利用側の段階を、`web` リポジトリの 1 つの PR で進める。提供側も利用側も、`web` リポジトリの中にあるためである
+- IF の文書は、集約リポジトリの参照を進めたあとに、fullstack-lab-docs のワークフローが生成し直す（[文書のサイト](docs-site.md)）
 - 生成は [契約からのコード生成](code-generation.md) に、publish の仕組みは [生成クライアントの publish と取得](client-distribution.md) にある
 
 ## 利用側のロールバック
