@@ -9,7 +9,7 @@
 - DB: PostgreSQL
 - 入口: Nginx
 - ログイン: Keycloak と oauth2-proxy
-- 外部 API: カレンダー API（実物は無く、WireMock が代わりに応答する）
+- 外部 API: カレンダー API（実物は無く、WireMock が代わりにレスポンスを返す）
 - 実行環境: ローカルの Docker Compose。AWS で動かす計画は [docs/roadmap/](docs/roadmap/README.md) にある
 
 ```
@@ -143,11 +143,11 @@ JDK、Node.js、Gradle は要りません。ビルド、生成、テスト、pub
 
 次の表は、手順 4 の期限日と表示の対応です。
 
-| 期限日 | WireMock の応答 | 画面の表示 |
+| 期限日 | WireMock のレスポンス | 画面の表示 |
 |---|---|---|
 | 2026-11-03、2026-11-23 | 祝日 | 休日（文化の日 など） |
 | 2099-12-31 | 500 エラー | 現在取得できません |
-| 2099-01-01 | 5 秒遅れて応答する（API は 3 秒で待つのをやめる） | 現在取得できません |
+| 2099-01-01 | 5 秒遅れてレスポンスを返す（API は 3 秒で待つのをやめる） | 現在取得できません |
 | 上のどれでもない日 | 営業日 | 営業日 |
 | 期限日なし | 呼び出さない | 期限日なし |
 
@@ -157,7 +157,7 @@ JDK、Node.js、Gradle は要りません。ビルド、生成、テスト、pub
 |---|---|---|
 | `./scripts/unit-test.sh` | 単体テストと型チェック | 各サービスの処理。画面の型。生成したコードが仕様と一致すること |
 | `./scripts/smoke-test.sh` | スモークテスト | curl で Nginx にリクエストし、主要な経路が動くこと（ログイン、認可、タスクの操作、会員登録、ログアウト） |
-| `./scripts/api-test.sh` | API テスト | API、認可 API、認証 API が、仕様どおりの応答を返すこと |
+| `./scripts/api-test.sh` | API テスト | API、認可 API、認証 API が、仕様どおりのレスポンスを返すこと |
 | `./scripts/e2e-test.sh` | E2E テスト | ブラウザで画面を操作し、ログインからタスクの操作までが動くこと |
 | `./scripts/check-reference-docs.sh` | IF の文書の検査 | `docs/reference/` が、仕様から生成し直したものと一致すること |
 | `python3 scripts/doc-lint.py` | 文書の形式の検査 | `docs/` の文書の形式（先頭の表、リンク、段落の文数、用語） |
@@ -174,7 +174,7 @@ docker compose ps                                   # 各サービスの状態
 docker compose logs -f bff auth authz api           # ログ。[requestId=...] で、サービスをまたいで追える
 docker compose logs authz | grep decision           # 認可の判定結果と理由
 curl -si localhost:8080/bff/tasks | grep -i x-request-id   # リクエスト ID
-docker compose exec db psql -U fullstack_lab -d fullstack_lab -c 'select * from tasks'   # タスクの表
+docker compose exec db psql -U fullstack_lab -d fullstack_lab -c 'select * from tasks'   # tasks テーブル
 docker compose exec db psql -U fullstack_lab -d fullstack_lab -c 'select version, description, success from flyway_schema_history'   # マイグレーションの履歴
 docker compose exec wiremock curl -s localhost:8080/__admin/requests   # API から WireMock に届いたリクエスト
 curl -s localhost:8081/api/maven/details/releases/com/example/fullstacklab   # publish 済みのライブラリ

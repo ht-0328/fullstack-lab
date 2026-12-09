@@ -15,7 +15,7 @@ tools: Read, Grep, Glob, Bash
 
 ## 手順
 
-1. 対象の文書（`docs/design/<フォルダ>/*.md`。呼び出し側が、変更で直した文書か、設計の文書のフォルダを指定します）を読みます。フォルダを指定されたら、全体像の `README.md` の「文書の一覧」の表から個別の文書をたどります。各文書の処理、応答、設定、失敗時の動作、「テスト」の節から、確かめる項目を箇条書きにします。
+1. 対象の文書（`docs/design/<フォルダ>/*.md`。呼び出し側が、変更で直した文書か、設計の文書のフォルダを指定します）を読みます。フォルダを指定されたら、全体像の `README.md` の「文書の一覧」の表から個別の文書をたどります。各文書の処理内容、設定、失敗時の動作、「テスト」の節から、確かめる項目を箇条書きにします。
 2. 項目ごとに実装を探して照合します。
    - 契約: `*/openapi/*.yaml` のパス・DTO が文書の記述と一致するか。`info.version` と `gradle.properties` の `version` が一致するか
    - 実装: 生成インターフェースの実装（`TaskController` / `DecisionController` / `BffController`）、`TaskViewService` の認可の呼び出し順、`Policy` と `application.yml` の権限
