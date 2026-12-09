@@ -1,10 +1,12 @@
-# インフラ（AWS の共通のリソースと、ECR へのイメージの push）の全体像
+# インフラ（AWS）の全体像
 
-この文書は、`infra` リポジトリが作る AWS の共通のリソースと、ECR へイメージを push する仕組みの設計の全体像を説明する。
+この文書は、`infra` リポジトリが作る AWS のリソースと、AWS を操作する道具の設計の全体像を説明する。
 
 - リポジトリ: AWS のインフラのリポジトリ [fullstack-lab-infra](https://github.com/ht-0328/fullstack-lab-infra)。集約リポジトリの `infra/` に submodule として入る
-- 範囲: 道具のコンテナ、Terraform の state の置き場所、ECR のリポジトリ、Actions が ECR へイメージを push する仕組み。[ロードマップの「フェーズ」](../../roadmap/README.md#フェーズ) の 3 に当たる
-- 対象外: ECS と VPC
+- アプリを動かす構成: アプリを AWS で動かす構成は、[architecture の「AWS 環境の構成図（予定）」](../../architecture/README.md#aws-環境の構成図予定) にある
+- 範囲: architecture の構成図のものを動かす前の準備。道具のコンテナ、Terraform の state の置き場所、ECR のリポジトリ、Actions が ECR へイメージを push する仕組み。[ロードマップの「フェーズ」](../../roadmap/README.md#フェーズ) の 3 に当たる
+- 準備を先に作る理由: このアプリでは、ECS が、動かすコンテナのイメージを ECR から取得する
+- 対象外: architecture の構成図の中の VPC、ALB、ECS、RDS
 - 前提: AWS アカウントが、[architecture の「AWS アカウント」](../../architecture/README.md#aws-アカウント) に書いた状態である
 - 認証: 手元は `aws login` で、Actions は OIDC で認証する。長期のアクセスキーは作らない（[制約](#制約)）
 - 道具をコンテナで動かす方針と理由: [ADR-0005](../../adr/ADR-0005-infra-tools-container.md)
@@ -56,22 +58,13 @@
 | GitHub の Secret | GitHub のリポジトリの設定に置き、ワークフローから名前で読む秘密の値 |
 | ランナー | Actions のジョブを実行するマシン |
 | GitHub Packages | CI で成果物（契約から生成したクライアントのライブラリ）を置いている Maven リポジトリ |
-| ECS、VPC | AWS のコンテナ実行サービスと、AWS 上の専用ネットワーク。このフォルダでは扱わない |
+| VPC、ALB、ECS、RDS | VPC は AWS 上の専用ネットワーク、ALB は AWS のロードバランサー、ECS は AWS のコンテナ実行サービス、RDS は AWS のマネージドのデータベース。このフォルダでは扱わない |
 
 ## 構成図
 
 開発者が道具のコンテナから Terraform で作るリソースと、領域の各リポジトリの Actions が ECR へ push する経路の図。Actions は、そのリポジトリ専用の IAM ロールに切り替えて、自分のイメージだけを push する。
 
-```mermaid
-flowchart LR
-  dev["開発者（手元）"] -->|"docker compose run --rm tools"| tf["道具のコンテナ（AWS CLI と Terraform）"]
-  tf -->|"state を読み書き"| s3["S3（state）"]
-  tf -->|"作る"| res["OIDC プロバイダー、IAM ロール"]
-  tf -->|"作る"| ecr
-  gh["Actions（手動で起動）"] -->|"GitHub の ID トークン"| sts["AWS STS"]
-  sts -->|"期限つきの認証情報"| gh
-  gh -->|"docker push"| ecr["ECR"]
-```
+![インフラの構成図。開発者は道具のコンテナから S3 の state を読み書きし、OIDC プロバイダー、IAM ロール、ECR を作る。Actions は AWS STS から期限つきの認証情報を受け取り、ECR へ push する](images/infra-architecture.svg)
 
 ## 処理の流れ
 
