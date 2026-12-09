@@ -41,7 +41,7 @@
 | 集約リポジトリ | fullstack-lab | サブモジュールの参照 |
 
 - BFF の契約 `web/openapi/bff.yaml` だけを変更するときは、提供側と利用側の段階を、`web` リポジトリの 1 つの PR で進める。提供側も利用側も、`web` リポジトリの中にあるためである
-- IF の文書は、集約リポジトリの参照を進めたあとに、開発者が fullstack-lab-docs のワークフローを起動して生成し直す。ワークフローは、自動では起動しない（[文書のサイト](docs-site.md) の「公開のワークフロー」）
+- IF の文書は、集約リポジトリの参照を進める PR をマージすると、fullstack-lab-docs のワークフローが生成し直す（[文書のサイト](docs-site.md) の「公開のワークフロー」）
 - 生成は [契約からのコード生成](code-generation.md) に、publish の仕組みは [生成クライアントの publish と取得](client-distribution.md) にある
 
 ## 利用側のロールバック

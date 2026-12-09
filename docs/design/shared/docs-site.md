@@ -1,6 +1,6 @@
 # 文書のサイト（fullstack-lab-docs）
 
-この文書は、集約リポジトリの `docs/` の文書と IF の文書を、ブラウザで読めるサイトとして公開する仕組みを説明する。仕組みは、公開用のリポジトリ [fullstack-lab-docs](https://github.com/ht-0328/fullstack-lab-docs) にある。
+この文書は、集約リポジトリの `docs/` の文書と IF の文書を、ブラウザで読めるサイトとして公開する仕組みを説明する。仕組みは、公開用のリポジトリ [fullstack-lab-docs](https://github.com/ht-0328/fullstack-lab-docs) にある。集約リポジトリには、公開のワークフローを起動するワークフローだけを置く。
 
 - サイト: <https://ht-0328.github.io/fullstack-lab-docs/>
 - Swagger UI: <https://ht-0328.github.io/fullstack-lab-docs/swagger/>
@@ -59,13 +59,19 @@
 
 | 実行のタイミング | 実行内容 |
 |---|---|
-| fullstack-lab-docs の main への push、手動での実行 | `docs/` の作り直し、サイトのビルド、`docs/` と `nav` の差分のコミット、GitHub Pages への公開 |
+| 集約リポジトリの main への push、fullstack-lab-docs の main への push、手動での実行 | `docs/` の作り直し、サイトのビルド、`docs/` と `nav` の差分のコミット、GitHub Pages への公開 |
 | fullstack-lab-docs の PR | `docs/` の作り直しと、サイトのビルド |
 
 - ワークフローは、集約リポジトリの main を、サブモジュールごと取得する。そのため、IF の文書は、集約リポジトリが参照しているコミットの契約から生成される
 - ビルドが失敗すると、ワークフローは、コミットも公開もしない。サイトは、前の内容のまま残る
-- 集約リポジトリの main が変わっても、ワークフローは自動では起動しない。別のリポジトリのワークフローを起動するにはトークンが要り、そのトークンを、集約リポジトリの GitHub Actions の secrets（ワークフローに渡す秘密の値）に登録していないためである
-- 開発者は、集約リポジトリの `docs/` か、サブモジュールの参照を main で変えたあとに、ワークフローを起動する。コマンドは、GitHub の CLI の `gh workflow run publish.yml -R ht-0328/fullstack-lab-docs` である
+- 手動で起動するコマンド: GitHub の CLI の `gh workflow run publish.yml -R ht-0328/fullstack-lab-docs`
+
+### 集約リポジトリからの起動（`.github/workflows/publish-docs.yml`）
+
+- 集約リポジトリの main が変わると、集約リポジトリのワークフロー `.github/workflows/publish-docs.yml` が、公開のワークフローを起動する
+- 起動には、GitHub のトークンを使う。別のリポジトリのワークフローは、トークンが無いと起動できないためである
+- トークンの置き場所: 集約リポジトリの GitHub Actions の secrets（ワークフローに渡す秘密の値）の `DOCS_PUBLISH_TOKEN`
+- トークンの権限: fullstack-lab-docs の Actions への書き込みだけにする
 
 ## 集約リポジトリの文書からのリンク
 

@@ -1,0 +1,20 @@
+name: 文書のサイトの更新
+
+# main が変わったら、公開用のリポジトリ fullstack-lab-docs のワークフローを起動する。
+# fullstack-lab-docs が、docs/ の複製、IF の文書の生成、サイトの公開を行う（docs/design/shared/docs-site.md）。
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  dispatch:
+    name: fullstack-lab-docs のワークフローを起動
+    runs-on: ubuntu-latest
+    steps:
+      - name: 起動
+        env:
+          # fullstack-lab-docs の Actions への書き込みだけを許可したトークン
+          GH_TOKEN: ${{ secrets.DOCS_PUBLISH_TOKEN }}
+        run: gh workflow run publish.yml --repo ht-0328/fullstack-lab-docs --ref main

@@ -8,6 +8,7 @@
 ## 実行のタイミング
 
 - CI は、PR と、main への push で動く
+- main への push では、別のワークフロー `.github/workflows/publish-docs.yml` も動き、文書のサイトを更新する（[文書のサイト](docs-site.md) の「公開のワークフロー」）
 - 集約リポジトリの main へは、PR を出し、CI が通ってからマージする（[AGENTS.md の「絶対厳守」](../../../AGENTS.md#絶対厳守)）
 
 ## 実行内容
