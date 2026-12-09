@@ -10,20 +10,15 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: サイトをビルドして GitHub Pages に公開
+  build:
+    name: サイトをビルド
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v6
@@ -38,5 +33,19 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+
+  # ビルドと公開は、ジョブを分ける（GitHub の公式の例と同じ分け方）。
+  # 同じジョブで続けて実行した最初の公開で、公開の処理が、渡したばかりのサイトを見つけられずに失敗したため
+  deploy:
+    name: GitHub Pages に公開
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - uses: actions/deploy-pages@v5
         id: deployment
