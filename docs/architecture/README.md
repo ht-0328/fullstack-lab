@@ -49,36 +49,13 @@ BFF（Backend for Frontend。画面専用の API。[用語](#用語)）・認証
 
 次の図は、同じ構成を AWS に置くときの予定を示します。ローカルで oauth2-proxy（ログインとセッションを担う前段。[用語](#用語)）がしていることは、AWS では ALB の認証アクション（ALB が転送の前に IdP でログインさせる機能）が担います。Nginx は ALB の背後に残ります（[仮定 1](#仮定)）。
 
-```mermaid
-flowchart TB
-  B[ブラウザ] -->|HTTPS| L[ALB]
-  L -->|"admin.example.com<br/>authenticate-oidc"| OK[Okta<br/>社員]
-  L -->|"mypage.example.com<br/>authenticate-oidc"| KC
-  L -->|"認証が済んだリクエスト<br/>（公開パスは認証なし）"| NG
-  subgraph ECS[ECS on Fargate / VPC]
-    KC[Keycloak<br/>一般利用者]
-    NG[Nginx]
-    NX[Nuxt]
-    BF[BFF]
-    AZ[認可 API]
-    AU[認証 API]
-    AP[API]
-    W[WireMock<br/>外部カレンダーAPI]
-    NG --> NX & BF
-    NX -->|SSR| BF
-    BF --> AZ & AU & AP
-    AU -->|Admin API| KC
-    AP -->|"/v1/days/*"| W
-  end
-  AP --> RDS[(RDS for PostgreSQL)]
-  KC --> RDS
-```
+![AWS 環境の構成図。ブラウザからの HTTPS を ALB が受け、Okta か Keycloak でログインさせてから、ECS（Fargate）のタスクの Nginx へ転送する](images/aws-architecture.svg)
 
 ALB は Host ヘッダーごとにリスナールール（転送先と認証の有無を決める規則）を分けます（[仮定 2](#仮定)）。一般利用者向けのホスト（URL のホスト名）は Keycloak、管理画面のホストは Okta を、認証アクション `authenticate-oidc` で使います。認証が済んだら、どちらも同じ Nginx へ転送します。会員登録の公開パス（`/signup`、`/bff/signup`、`/_nuxt/*`）は、一般利用者向けのホストにだけ認証アクションなしのルールを作ります（[仮定 13](#仮定)）。
 
-AWS 上の Keycloak は ECS（AWS のコンテナ実行サービス）で自前運用します（理由は[ロードマップの「IdP の用意」](../roadmap/README.md#idp-の用意)）。図では、ECS で動かす Keycloak を ECS の枠の中に、AWS の外のサービスである Okta を枠の外に描いています。
+AWS 上の Keycloak は ECS（AWS のコンテナ実行サービス）で自前運用します（理由は[ロードマップの「IdP の用意」](../roadmap/README.md#idp-の用意)）。図では、ECS で動かす Keycloak を ECS の枠の中に、AWS の外のサービスである Okta を AWS Cloud の枠の外に描いています。
 
-AWS のアイコンで描いた構成図は、図解（人が読む HTML のページ。別リポジトリ `references/architecture-notes` にある）の [AWS 構成の図解](https://ht-0328.github.io/fullstack-lab-architecture-notes/aws/aws-architecture.html) にあります。図解の構成図は、この節の図に無いサブネット、証明書、ログ、CI/CD まで描いています。
+この節の図は、AWS のアイコンで描いた SVG のファイル `docs/architecture/images/aws-architecture.svg` を画像として埋め込んだものです。図を直すときは、このファイルを編集します。この図に無いサブネット、証明書、ログ、CI/CD まで描いた構成図は、図解（人が読む HTML のページ。別リポジトリ `references/architecture-notes` にある）の [AWS 構成の図解](https://ht-0328.github.io/fullstack-lab-architecture-notes/aws/aws-architecture.html) にあります。
 
 ## AWS アカウント
 
