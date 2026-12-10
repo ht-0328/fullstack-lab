@@ -8,8 +8,13 @@
 
 ## push するイメージ
 
-- `web` のワークフロー: `nuxt`（`web/frontend/Dockerfile`）と `bff`（`web/bff/Dockerfile`）の 2 つ
-- `api`、`authz`、`auth` のワークフロー: リポジトリと同じ名前の 1 つ
+| 領域のリポジトリ | push するイメージ |
+|---|---|
+| `web` | `nuxt`（`web/frontend/Dockerfile`）と `bff`（`web/bff/Dockerfile`） |
+| `api` | `api` |
+| `authz` | `authz` |
+| `auth` | `auth` |
+
 - push 先の設定は、[ECR のリポジトリ](ecr-repository_ecs-images.md) にある
 
 ## ワークフローの設定

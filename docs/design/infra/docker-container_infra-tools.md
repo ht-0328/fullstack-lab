@@ -3,15 +3,10 @@
 この文書は、AWS CLI と Terraform を入れた道具のコンテナの構成を説明する。
 
 - 用途: 開発者は、手元のホストに AWS CLI と Terraform を入れず、このコンテナの中で実行する
+- 定義ファイル: `infra/Dockerfile`、`infra/compose.yaml`、`infra/.dockerignore`
+- 起動とログインの手順: [infra の README の「道具のコンテナ」](../../../infra/README.md#道具のコンテナ) と [「AWS へのログイン」](../../../infra/README.md#aws-へのログイン) にある
 - コンテナで実行する方針と理由: [ADR-0005](../../adr/ADR-0005-infra-tools-container.md)
 - インフラ全体の設計: [インフラの全体像](README.md)
-
-## 定義ファイルと起動方法
-
-- 定義ファイル: `infra/Dockerfile`、`infra/compose.yaml`、`infra/.dockerignore`
-- 起動: 開発者は、`infra/` で `docker compose run --rm tools` を実行し、コンテナの中のシェルに入る
-- コンテナの中では、`aws login --remote` や `terraform plan` を、公式の文書どおりに実行する
-- ログインの手順は、[infra の README の「AWS へのログイン」](../../../infra/README.md#aws-へのログイン) にある
 
 ## コンテナの構成
 
