@@ -10,7 +10,7 @@
 
 - `web` のワークフロー: `nuxt`（`web/frontend/Dockerfile`）と `bff`（`web/bff/Dockerfile`）の 2 つ
 - `api`、`authz`、`auth` のワークフロー: リポジトリと同じ名前の 1 つ
-- push 先の設定は、[ECR のリポジトリ](ecr-repositories.md) にある
+- push 先の設定は、[ECR のリポジトリ](ecr-repository_ecs-images.md) にある
 
 ## ワークフローの設定
 
@@ -23,7 +23,7 @@
 | タグ | コミットの SHA（40 文字）。どのコミットのイメージかを一意に示し、タグの上書き不可と両立させるためである |
 | 同じタグの扱い | ワークフローは、`ecr:DescribeImages` で同じタグが ECR にあるかを確かめ、あれば push せずに成功で終わる |
 
-- ロールの権限は、[push 用の IAM ロール](ecr-push-role.md) にある
+- ロールの権限は、[push 用の IAM ロール](iam-role_ecr-push.md) にある
 - AWS の API の呼び出しと ECR への push は、HTTPS で行う
 
 ## 性能と可用性
@@ -59,5 +59,5 @@
 | push | 開発者が main で「Run workflow」を押すと、コミットの SHA のタグで ECR にイメージが入る。同じコミットでもう一度押すと、push せずに成功する |
 | ログ | ワークフローのログに、アカウント ID が出ていない |
 
-- main 以外のブランチで失敗することの確認方法は、[push 用の IAM ロールの「確認方法」](ecr-push-role.md#確認方法) にある
+- main 以外のブランチで失敗することの確認方法は、[push 用の IAM ロールの「確認方法」](iam-role_ecr-push.md#確認方法) にある
 - このワークフローには、アプリのテスト（単体テスト、API のテストの Karate、画面のテストの Playwright、スモークテスト）で確かめる内容は無い。ワークフローは、アプリのコードを変更しないためである

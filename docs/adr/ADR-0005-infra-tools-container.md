@@ -36,7 +36,7 @@ AWS CLI と Terraform を 1 つのイメージに入れ、開発者はそのコ�
 
 | 項目 | 内容 |
 |---|---|
-| 適用対象 | 手元からの AWS CLI と Terraform の実行。最初の適用は `infra/bootstrap` と `infra/shared`（[Terraform の state の置き場所](../design/infra/terraform-state-bucket.md)）。infra リポジトリの CI（PR ごとに GitHub Actions で動く検査）も同じイメージで、AWS に接続しない `terraform fmt -check` と `terraform validate` を動かす |
+| 適用対象 | 手元からの AWS CLI と Terraform の実行。最初の適用は `infra/bootstrap` と `infra/shared`（[Terraform の state の置き場所](../design/infra/s3-bucket_terraform-state.md)）。infra リポジトリの CI（PR ごとに GitHub Actions で動く検査）も同じイメージで、AWS に接続しない `terraform fmt -check` と `terraform validate` を動かす |
 | 適用開始日 | 2026-11-03 |
 | 対象外 | GitHub Actions の中で AWS に接続するジョブ（領域の各リポジトリにある、ECR（AWS のコンテナイメージの置き場）へイメージを push するワークフローなど）。これらは公式のアクション（`aws-actions/configure-aws-credentials` など）と OIDC（GitHub が発行するトークンで AWS の期限つきの認証情報を得る仕組み）で認証し、このコンテナは使わない |
 | 決定者 | ht-0328 |
@@ -50,7 +50,7 @@ AWS CLI と Terraform を 1 つのイメージに入れ、開発者はそのコ�
 | 公式の文書どおりに打てる | コンテナの中では `aws` と `terraform` がそのままのコマンド名で動く | 開発者は文書の手順を読み替えずに打てるので、エイリアスも要らない |
 | バージョンをそろえる | バージョンは `Dockerfile` の 2 つの `FROM` のタグにだけ書くので、誰が動かしても同じになる。上げるときは PR の差分に出る | ADR-0004 と同じくそろう |
 | 保守の量 | 自前の `Dockerfile` だが、中身は公式のイメージ 2 つを組み合わせるだけで、インストールの手順を書かない | 上げるときに変えるのはタグだけで、ラッパー 2 つを保守するのと変わらない |
-| 認証情報の回避策 | Terraform の AWS プロバイダー（Terraform が AWS を操作するための部品）は 6.23.0 から、S3 backend（Terraform が作ったリソースの記録である state を S3（AWS のファイルの置き場）に置く設定）は 1.15.0 から `aws login` の認証情報を読めると公開の検証記事（[Terraform S3 Backend で aws login 認証が使えるか検証してみた](https://dev.classmethod.jp/articles/terraform-s3-backend-aws-login/)）にあるが、公式の文書では確かめていない。`infra/bootstrap` と `infra/shared` を Terraform で作るときに、最初に確かめる（[Terraform の state の置き場所の「`aws login` の認証情報を読めるバージョン」](../design/infra/terraform-state-bucket.md#aws-login-の認証情報を読めるバージョン)）。読めない場合は、同じコンテナで `aws configure export-credentials --format env` を打ち、出た期限つきの認証情報を環境変数に入れてから `terraform` を打てる（[AWS へのログインの「失敗時の動作」](../design/infra/aws-login.md#失敗時の動作)） | 2 つの道具が同じコンテナにあるので、回避策もコンテナの中で完結する |
+| 認証情報の回避策 | Terraform の AWS プロバイダー（Terraform が AWS を操作するための部品）は 6.23.0 から、S3 backend（Terraform が作ったリソースの記録である state を S3（AWS のファイルの置き場）に置く設定）は 1.15.0 から `aws login` の認証情報を読めると公開の検証記事（[Terraform S3 Backend で aws login 認証が使えるか検証してみた](https://dev.classmethod.jp/articles/terraform-s3-backend-aws-login/)）にあるが、公式の文書では確かめていない。`infra/bootstrap` と `infra/shared` を Terraform で作るときに、最初に確かめる（[Terraform の state の置き場所の「`aws login` の認証情報を読めるバージョン」](../design/infra/s3-bucket_terraform-state.md#aws-login-の認証情報を読めるバージョン)）。読めない場合は、同じコンテナで `aws configure export-credentials --format env` を打ち、出た期限つきの認証情報を環境変数に入れてから `terraform` を打てる | 2 つの道具が同じコンテナにあるので、回避策もコンテナの中で完結する |
 | 置き場所 | インフラのコードと道具が同じ infra リポジトリにあり、そのリポジトリの CI も同じイメージを使う | 手元と CI で同じ道具を使える |
 
 ## 結果と影響
