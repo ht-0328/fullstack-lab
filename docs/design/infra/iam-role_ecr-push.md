@@ -2,7 +2,7 @@
 
 この文書は、領域の各リポジトリの Actions が、ECR へイメージを push するために切り替える IAM ロールを説明する。
 
-- 作成: Terraform の `infra/shared` で作る（[Terraform の state の置き場所](terraform-state-bucket.md)）
+- 作成: Terraform の `infra/shared` で作る（[Terraform の state の置き場所](s3-bucket_terraform-state.md)）
 - 処理の流れの図: [全体像の「イメージの push」](README.md#イメージの-push)
 - インフラ全体の設計: [インフラの全体像](README.md)
 - この文書の「権限」は、AWS の IAM の権限である。アプリの認可 API とは別である
@@ -25,7 +25,7 @@ flowchart TD
 
 - このアプリでは、ロールを領域のリポジトリごとに分ける。そのリポジトリの Actions は、自分のイメージだけを push できる
 - 分ける理由: 1 つのリポジトリが乗っ取られても、ほかのイメージを書き換えられないようにするためである
-- ECR のリポジトリの設定は、[ECR のリポジトリ](ecr-repositories.md) にある
+- ECR のリポジトリの設定は、[ECR のリポジトリ](ecr-repository_ecs-images.md) にある
 
 | ロール | 切り替えを許可する GitHub のリポジトリ | push できる ECR のリポジトリ |
 |---|---|---|
@@ -36,7 +36,7 @@ flowchart TD
 
 ## ポリシー
 
-各ロールに設定する 2 つのポリシー。トークンの署名は、[GitHub Actions 用の OIDC プロバイダー](github-oidc-provider.md) の登録で確かめる。
+各ロールに設定する 2 つのポリシー。トークンの署名は、[GitHub Actions 用の OIDC プロバイダー](iam-oidc-provider_github-actions.md) の登録で確かめる。
 
 | ポリシー | 内容 |
 |---|---|
@@ -55,5 +55,5 @@ flowchart TD
 
 | 対象 | 確認内容 |
 |---|---|
-| 信頼ポリシー | 開発者が main 以外のブランチを選んで [push 用のワークフロー](push-image-workflow.md) を起動すると、ロールへの切り替えで失敗する |
-| 許可のポリシー | 開発者が [道具のコンテナ](tools-container.md) で `aws iam simulate-principal-policy`（IAM のポリシーを実際には実行せずに評価するコマンド）を実行する。`api` のロールの `ecr:PutImage` が、`fullstack-lab/bff` には拒否（`implicitDeny`）になる |
+| 信頼ポリシー | 開発者が main 以外のブランチを選んで [push 用のワークフロー](github-actions-workflow_push-image.md) を起動すると、ロールへの切り替えで失敗する |
+| 許可のポリシー | 開発者が [道具のコンテナ](docker-container_infra-tools.md) で `aws iam simulate-principal-policy`（IAM のポリシーを実際には実行せずに評価するコマンド）を実行する。`api` のロールの `ecr:PutImage` が、`fullstack-lab/bff` には拒否（`implicitDeny`）になる |

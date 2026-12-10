@@ -25,7 +25,7 @@ flowchart TD
 | ディレクトリ | 役割 | 作成するリソース |
 |---|---|---|
 | `infra/bootstrap` | state の置き場所を作る | state 用の S3 バケット 1 つ |
-| `infra/shared` | AWS アカウントに 1 つあればよいリソースを作る | [ECR のリポジトリ](ecr-repositories.md)、[GitHub Actions 用の OIDC プロバイダー](github-oidc-provider.md)、[push 用の IAM ロール](ecr-push-role.md) |
+| `infra/shared` | AWS アカウントに 1 つあればよいリソースを作る | [ECR のリポジトリ](ecr-repository_ecs-images.md)、[GitHub Actions 用の OIDC プロバイダー](iam-oidc-provider_github-actions.md)、[push 用の IAM ロール](iam-role_ecr-push.md) |
 
 - `infra/shared` が作成するリソースは、どれも環境（dev など）に依存しない
 - そのため、作っては壊す対象（学習するときだけ作り、終わったら消すもの。[ロードマップの「費用を抑える運用」](../../roadmap/README.md#費用を抑える運用)）にしない
@@ -60,16 +60,18 @@ flowchart TD
 
 - Terraform の AWS プロバイダーは 6.23.0 から、Terraform 本体の S3 backend は 1.15.0 から、`aws login` の認証情報を読める
 - 出所は、公開の検証記事「[Terraform S3 Backend で aws login 認証が使えるか検証してみた](https://dev.classmethod.jp/articles/terraform-s3-backend-aws-login/)」（Classmethod）である。AWS と HashiCorp（Terraform の開発元）の公式の文書には記載が無い
-- 読めないときの回避策は、[AWS へのログインの「失敗時の動作」](aws-login.md#失敗時の動作) にある
+- 読めないときの対応は、「失敗時の動作」の節にある
 
 ## 失敗時の動作
 
-- 条件: state のロックが残っている
-- 検知方法: `terraform plan` が、ロックの取得で止まる
-- 動作: 何も作らない。アプリの利用者には影響しない
-- 開発者の対応: ほかに実行中の Terraform が無いことを確かめてから、`terraform force-unlock` でロックを外す
+どれも、アプリの利用者には影響しない。
+
+| 条件 | 検知方法 | 動作 | 開発者の対応 |
+|---|---|---|---|
+| state のロックが残っている | `terraform plan` が、ロックの取得で止まる | 何も作らない | ほかに実行中の Terraform が無いことを確かめてから、`terraform force-unlock` でロックを外す |
+| Terraform が `aws login` の認証情報を読めない | `terraform plan` が `No valid credential sources found` で止まる | 何も作らない | [道具のコンテナ](docker-container_infra-tools.md) の中で `eval "$(aws configure export-credentials --format env)"` を実行し、期限つきの認証情報を環境変数に設定してから `terraform` を実行する |
 
 ## 確認方法
 
 - 開発者は、`infra/bootstrap` と `infra/shared` のそれぞれで、`apply` のあとに `plan` を実行し、差分が無いことを確かめる
-- 形式と構文は、[infra リポジトリの CI](infra-ci.md) が AWS に接続せずに確かめる
+- 形式と構文は、[infra リポジトリの CI](github-actions-workflow_infra-ci.md) が AWS に接続せずに確かめる

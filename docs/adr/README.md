@@ -18,7 +18,7 @@
 | [ADR-0001](ADR-0001-nuxt-generates-types-only.md) | 画面（Nuxt）は OpenAPI から型だけを生成し、HTTP の層は生成しない | 採用 | [契約からのコード生成](../design/shared/code-generation.md) |
 | [ADR-0002](ADR-0002-distribute-clients-as-artifacts.md) | 領域間のクライアントは成果物（Maven）として配布し、ソースを共有しない | 採用 | [生成クライアントの publish と取得](../design/shared/client-distribution.md) |
 | [ADR-0003](ADR-0003-commit-generated-code.md) | OpenAPI から生成したコードは git で管理する | 採用 | [契約からのコード生成](../design/shared/code-generation.md)、[check-generated](../design/shared/check-generated.md) |
-| [ADR-0004](ADR-0004-run-aws-tools-in-docker.md) | AWS CLI と Terraform はホストに入れず、Docker のコンテナで動かす | 廃止（[ADR-0005](ADR-0005-infra-tools-container.md) で置き換え） | [道具のコンテナ](../design/infra/tools-container.md) |
-| [ADR-0005](ADR-0005-infra-tools-container.md) | AWS CLI と Terraform は 1 つの道具のコンテナに入れ、中に入って公式どおりのコマンドで使う | 採用 | [道具のコンテナ](../design/infra/tools-container.md) |
+| [ADR-0004](ADR-0004-run-aws-tools-in-docker.md) | AWS CLI と Terraform はホストに入れず、Docker のコンテナで動かす | 廃止（[ADR-0005](ADR-0005-infra-tools-container.md) で置き換え） | [道具のコンテナ](../design/infra/docker-container_infra-tools.md) |
+| [ADR-0005](ADR-0005-infra-tools-container.md) | AWS CLI と Terraform は 1 つの道具のコンテナに入れ、中に入って公式どおりのコマンドで使う | 採用 | [道具のコンテナ](../design/infra/docker-container_infra-tools.md) |
 
 状態は「採用」か「廃止」で、「採用」のものが今有効な方針です。方針を覆すときは、作成者（文書を書き、方針を決める人。ht-0328）が新しい ADR を書き、古い ADR の状態を「廃止（ADR-NNNN で置き換え）」にします。古い ADR の決定の中身は変えません（認める修正は、docs の README の[「種類と置き場所」](../README.md#種類と置き場所)の adr/ の行にあります）。古い ADR を書き換えずに残すのは、ADR が「なぜその方針にしたか」に答える記録で、決めた当時の判断と理由を後から読めるようにするためです。

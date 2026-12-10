@@ -1,6 +1,6 @@
 # インフラ（AWS）の全体像
 
-この文書は、`infra` リポジトリが作る AWS のリソースと、AWS を操作する道具の設計の全体像を説明する。
+この文書は、infra の作業で作るもの（AWS のリソース、道具のコンテナ、GitHub Actions のワークフロー）の設計の全体像を説明する。
 
 - リポジトリ: AWS のインフラのリポジトリ [fullstack-lab-infra](https://github.com/ht-0328/fullstack-lab-infra)。集約リポジトリの `infra/` に submodule として入る
 - アプリを動かす構成: アプリを AWS で動かす構成は、[architecture の「AWS 環境の構成図（予定）」](../../architecture/README.md#aws-環境の構成図予定) にある
@@ -9,22 +9,22 @@
 - 対象外: architecture の構成図の中の VPC、ALB、ECS、RDS
 - 前提: AWS アカウントが、[architecture の「AWS アカウント」](../../architecture/README.md#aws-アカウント) に書いた状態である
 - 認証: 手元は `aws login` で、Actions は OIDC で認証する。長期のアクセスキーは作らない（[制約](#制約)）
+- 手元でログインするユーザー: IAM のユーザー `Administrator`（[architecture の「AWS アカウント」](../../architecture/README.md#aws-アカウント)）。Terraform も、このユーザーで実行する
 - 道具をコンテナで動かす方針と理由: [ADR-0005](../../adr/ADR-0005-infra-tools-container.md)
-- CI: [infra リポジトリの CI](infra-ci.md)
+- CI: [infra リポジトリの CI](github-actions-workflow_infra-ci.md)
 - 作業の進み具合: issue [#13](https://github.com/ht-0328/fullstack-lab/issues/13) にある。このフォルダの文書には、作成後の構成を書く
 
 ## 文書の一覧
 
 | 文書 | 内容 |
 |---|---|
-| [道具のコンテナ](tools-container.md) | 手元で AWS CLI と Terraform を実行するコンテナの構成 |
-| [AWS へのログイン](aws-login.md) | 手元から AWS へのログイン方法、認証情報の置き場所と期限、失敗時の動作 |
-| [Terraform の state の置き場所](terraform-state-bucket.md) | state を置く S3 バケットと、Terraform のディレクトリ `infra/bootstrap` と `infra/shared` の state の設定 |
-| [ECR のリポジトリ](ecr-repositories.md) | イメージを置く ECR のリポジトリの名前と設定、費用の見込み |
-| [GitHub Actions 用の OIDC プロバイダー](github-oidc-provider.md) | AWS が GitHub の ID トークンを信用するための登録 |
-| [push 用の IAM ロール](ecr-push-role.md) | Actions が切り替える IAM ロールと、その権限の範囲 |
-| [push 用のワークフロー](push-image-workflow.md) | イメージを push するワークフローの設定と、GitHub の Secret |
-| [infra リポジトリの CI](infra-ci.md) | `infra` リポジトリの CI の確認内容 |
+| [道具のコンテナ](docker-container_infra-tools.md) | 手元で AWS CLI と Terraform を実行するコンテナの構成 |
+| [Terraform の state の置き場所](s3-bucket_terraform-state.md) | state を置く S3 バケットと、Terraform のディレクトリ `infra/bootstrap` と `infra/shared` の state の設定 |
+| [ECR のリポジトリ](ecr-repository_ecs-images.md) | イメージを置く ECR のリポジトリの名前と設定、費用の見込み |
+| [GitHub Actions 用の OIDC プロバイダー](iam-oidc-provider_github-actions.md) | AWS が GitHub の ID トークンを信用するための登録 |
+| [push 用の IAM ロール](iam-role_ecr-push.md) | Actions が切り替える IAM ロールと、その権限の範囲 |
+| [push 用のワークフロー](github-actions-workflow_push-image.md) | イメージを push するワークフローの設定と、GitHub の Secret |
+| [infra リポジトリの CI](github-actions-workflow_infra-ci.md) | `infra` リポジトリの CI の確認内容 |
 
 ## 用語
 
@@ -72,7 +72,7 @@
 
 ### 手元からのログインと Terraform の実行
 
-開発者が道具のコンテナでログインし、Terraform を実行するまでの流れ。ログインの詳細は [AWS へのログイン](aws-login.md) に、state の置き場所を作成する順序は [Terraform の state の置き場所](terraform-state-bucket.md) にある。
+開発者が道具のコンテナでログインし、Terraform を実行するまでの流れ。ログインの手順は [infra の README の「AWS へのログイン」](../../../infra/README.md#aws-へのログイン) に、state の置き場所を作成する順序は [Terraform の state の置き場所](s3-bucket_terraform-state.md) にある。
 
 ```mermaid
 sequenceDiagram
@@ -96,7 +96,7 @@ sequenceDiagram
 
 ### イメージの push
 
-開発者がワークフローを起動してから、イメージが ECR に入るまでの流れ。ワークフローの設定は [push 用のワークフロー](push-image-workflow.md) に、ロールが許可する範囲は [push 用の IAM ロール](ecr-push-role.md) にある。
+開発者がワークフローを起動してから、イメージが ECR に入るまでの流れ。ワークフローの設定は [push 用のワークフロー](github-actions-workflow_push-image.md) に、ロールが許可する範囲は [push 用の IAM ロール](iam-role_ecr-push.md) にある。
 
 ```mermaid
 sequenceDiagram

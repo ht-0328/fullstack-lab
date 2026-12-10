@@ -35,6 +35,6 @@
 |---|---|
 | `api`、`authz`、`auth` | 単体テストと Karate。main に取り込まれたときに、クライアントを GitHub Packages へ publish する |
 | `web` | 画面の型チェックと、BFF の単体テスト。BFF は、publish 済みのクライアントを GitHub Packages から取得する |
-| `infra` | [infra リポジトリの CI](../infra/infra-ci.md) |
+| `infra` | [infra リポジトリの CI](../infra/github-actions-workflow_infra-ci.md) |
 | 集約リポジトリ | この文書の「実行内容」 |
 | fullstack-lab-docs | [文書のサイト](docs-site.md) の「fullstack-lab-docs のワークフロー」 |
