@@ -1,6 +1,6 @@
 # インフラ（AWS）の全体像
 
-この文書は、`infra` リポジトリが作る AWS のリソースと、AWS を操作する道具の設計の全体像を説明する。
+この文書は、infra の作業で作るもの（AWS のリソース、道具のコンテナ、GitHub Actions のワークフロー）の設計の全体像を説明する。
 
 - リポジトリ: AWS のインフラのリポジトリ [fullstack-lab-infra](https://github.com/ht-0328/fullstack-lab-infra)。集約リポジトリの `infra/` に submodule として入る
 - アプリを動かす構成: アプリを AWS で動かす構成は、[architecture の「AWS 環境の構成図（予定）」](../../architecture/README.md#aws-環境の構成図予定) にある
