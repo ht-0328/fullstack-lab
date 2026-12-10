@@ -70,7 +70,7 @@ description: >-
 | 認可の操作（`task:xxx`） | `authz/action-permissions.md` と `authz/settings.md`、BFF の側は `web/authz-decision-call.md` と、その操作を問い合わせるエンドポイントの文書 |
 | 画面 | `web/screen-*.md`。画面 1 つにつき 1 本 |
 | 入口、前段、Compose、スモークテスト、生成と配布 | `shared/` の該当する文書 |
-| AWS のリソース、道具 | `infra/` の該当する文書。AWS のリソースを実際に作る前に、構成と費用の見込みをユーザーに示す |
+| infra で作るもの（AWS のリソース、コンテナ、ワークフロー） | `infra/` の該当する文書。AWS のリソースを実際に作る前に、構成と費用の見込みをユーザーに示す |
 | テスト | 各文書の節「テスト」に、どの層（単体、Karate、Playwright）で何を確かめるかを書く。スモークテストで確かめることは `shared/smoke-test.md` に書き、各文書からはスモークテストのまとまりの名前で指す |
 | 方針とその理由、検討した案の比較 | 設計の文書ではなく ADR（[docs/adr/TEMPLATE.md](../../../docs/adr/TEMPLATE.md)）。使い分けは [docs/README.md](../../../docs/README.md#設計の文書と-adr-の使い分け) |
 
